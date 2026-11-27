@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,11 +12,44 @@ import {
 import { PPA_TOPICS, TGTL_TOPICS } from '../data/materiData';
 import type { BookKey } from '../data/materiData';
 import { useSpeechReader } from '../hooks/useSpeechReader';
+import type { MateriNavigationTarget } from '../utils/referenceResolver';
 
-export function MateriTab() {
-  const [selectedBook, setSelectedBook] = useState<BookKey>('ppa');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+interface MateriTabProps {
+  navigationTarget?: (MateriNavigationTarget & { nonce: number }) | null;
+}
+
+export function MateriTab({ navigationTarget }: MateriTabProps) {
+  const [selectedBook, setSelectedBook] = useState<BookKey>(
+    navigationTarget?.book ?? 'ppa'
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(
+    navigationTarget?.topicId ?? null
+  );
+  const [highlightedSection, setHighlightedSection] = useState<string | null>(
+    navigationTarget?.sectionHeading ?? null
+  );
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const { isSupported, speakingId, toggleSpeak, stop } = useSpeechReader();
+
+  useEffect(() => {
+    if (!navigationTarget) return;
+    setSelectedBook(navigationTarget.book);
+    setSelectedId(navigationTarget.topicId);
+    setHighlightedSection(navigationTarget.sectionHeading ?? null);
+
+    const timer = window.setTimeout(() => {
+      if (navigationTarget.sectionHeading) {
+        const targetEl = sectionRefs.current[navigationTarget.sectionHeading];
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 90);
+
+    return () => window.clearTimeout(timer);
+  }, [navigationTarget]);
 
   const currentBookTopics = selectedBook === 'ppa' ? PPA_TOPICS : TGTL_TOPICS;
   const selectedIndex = currentBookTopics.findIndex((t) => t.id === selectedId);
@@ -31,17 +64,20 @@ export function MateriTab() {
     stop();
     setSelectedBook(book);
     setSelectedId(null);
+    setHighlightedSection(null);
   }
 
   function openTopic(id: string) {
     stop();
     setSelectedId(id);
+    setHighlightedSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function backToList() {
     stop();
     setSelectedId(null);
+    setHighlightedSection(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -113,34 +149,51 @@ export function MateriTab() {
           </header>
 
           <div className="space-y-6">
-            {selectedTopic.sections.map((section, idx) => (
-              <div
-                key={section.heading}
-                className={idx > 0 ? 'pt-5 border-t border-[#E2D9C6]' : ''}
-              >
-                <h3 className="font-serif-title text-heading-scaled font-bold text-[#0F4C81] m-0">
-                  {section.heading}
-                </h3>
-                <p className="text-sm-scaled font-semibold text-[#445063] mt-1 mb-3">
-                  {section.reference}
-                </p>
+            {selectedTopic.sections.map((section, idx) => {
+              const isHighlighted = highlightedSection === section.heading;
+              return (
+                <div
+                  key={section.heading}
+                  ref={(el) => {
+                    sectionRefs.current[section.heading] = el;
+                  }}
+                  className={`scroll-mt-24 ${
+                    isHighlighted
+                      ? 'rounded-xl bg-[#E9F2FA]/75 border-2 border-[#0F4C81] p-3.5'
+                      : idx > 0
+                        ? 'pt-5 border-t border-[#E2D9C6]'
+                        : ''
+                  }`}
+                >
+                  {isHighlighted && (
+                    <p className="text-sm-scaled font-bold text-[#0F4C81] mb-1.5 m-0">
+                      Rujukan Terkait:
+                    </p>
+                  )}
+                  <h3 className="font-serif-title text-heading-scaled font-bold text-[#0F4C81] m-0">
+                    {section.heading}
+                  </h3>
+                  <p className="text-sm-scaled font-semibold text-[#445063] mt-1 mb-3">
+                    {section.reference}
+                  </p>
 
-                <ul className="space-y-3 list-none p-0 m-0">
-                  {section.points.map((point, pIdx) => (
-                    <li
-                      key={pIdx}
-                      className="flex items-start gap-2.5 text-body-scaled text-[#141E2E]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-[0.58em] w-2 h-2 rounded-full bg-[#0F4C81] shrink-0"
-                      />
-                      <span className="flex-1">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                  <ul className="space-y-3 list-none p-0 m-0">
+                    {section.points.map((point, pIdx) => (
+                      <li
+                        key={pIdx}
+                        className="flex items-start gap-2.5 text-body-scaled text-[#141E2E]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-[0.58em] w-2 h-2 rounded-full bg-[#0F4C81] shrink-0"
+                        />
+                        <span className="flex-1">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </article>
 

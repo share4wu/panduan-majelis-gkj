@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
+  BookOpen,
   BookOpenCheck,
+  ChevronRight,
+  ExternalLink,
   Loader2,
   Send,
   Sparkles,
@@ -8,9 +11,14 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import type { TanyaSessionState } from '../App';
 import { useSpeechReader } from '../hooks/useSpeechReader';
-import { askMajelisAssistant } from '../utils/gkjAssistant';
-import type { AnswerSource } from '../utils/gkjAssistant';
+import {
+  extractFallbackCitations,
+  getExternalDocumentUrl,
+  resolveReferenceTarget,
+} from '../utils/referenceResolver';
+import type { MateriNavigationTarget } from '../utils/referenceResolver';
 
 const QUICK_QUESTIONS = [
   'Syarat baptis anak',
@@ -34,8 +42,17 @@ function renderInlineBold(text: string) {
   });
 }
 
-function FormattedAnswer({ text }: { text: string }) {
+function FormattedAnswer({
+  text,
+  askedQuestion,
+  onOpenMateri,
+}: {
+  text: string;
+  askedQuestion: string;
+  onOpenMateri?: (target: MateriNavigationTarget) => void;
+}) {
   const lines = text.split(/\r?\n/);
+  const fallbackCitations = extractFallbackCitations(text);
 
   return (
     <div className="space-y-2.5 text-body-scaled text-[#141E2E]">
@@ -46,12 +63,68 @@ function FormattedAnswer({ text }: { text: string }) {
         }
 
         if (/^Rujukan/i.test(line)) {
+          const target = resolveReferenceTarget(
+            line,
+            `${askedQuestion} ${text}`
+          );
+
+          if (!target || !onOpenMateri) {
+            return (
+              <div
+                key={index}
+                className="mt-2 mb-3 pt-2.5 border-t border-[#E2D9C6] text-sm-scaled font-bold text-[#0F4C81]"
+              >
+                {renderInlineBold(line)}
+              </div>
+            );
+          }
+
+          const externalUrl = getExternalDocumentUrl(target.book);
+          const cleanLine = line.replace(/\*\*/g, '');
+
           return (
             <div
               key={index}
-              className="mt-2 mb-3 pt-2.5 border-t border-[#E2D9C6] text-sm-scaled font-bold text-[#0F4C81]"
+              className="mt-2 mb-3 pt-2.5 border-t border-[#E2D9C6] space-y-2"
             >
-              {renderInlineBold(line)}
+              <button
+                type="button"
+                onClick={() => onOpenMateri(target)}
+                aria-label={`${cleanLine}. Ketuk untuk buka di Tab Materi`}
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#E9F2FA] hover:bg-[#DCEAF7] active:bg-[#CEE3F6] border border-[#BBD4EC] text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <BookOpen
+                    className="w-5 h-5 text-[#0F4C81] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="text-sm-scaled font-bold text-[#0F4C81] underline decoration-[#0F4C81]/60 underline-offset-2 leading-snug">
+                      {cleanLine}
+                    </div>
+                    <div className="text-[13px] font-semibold text-[#445063] leading-snug">
+                      Buka di Materi: {target.topicTitle}
+                      {target.sectionHeading ? ` · ${target.sectionHeading}` : ''}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight
+                  className="w-5 h-5 text-[#0F4C81] shrink-0"
+                  aria-hidden="true"
+                />
+              </button>
+
+              {externalUrl && (
+                <a
+                  href={externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F3EEE3] border border-[#C9BFA9] text-sm-scaled font-bold text-[#0F4C81] inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Buka Dokumen Asli</span>
+                </a>
+              )}
             </div>
           );
         }
@@ -126,40 +199,110 @@ function FormattedAnswer({ text }: { text: string }) {
           </p>
         );
       })}
+
+      {onOpenMateri && fallbackCitations.length > 0 && (
+        <div className="pt-3 mt-2 border-t border-[#E2D9C6] space-y-2">
+          <p className="text-sm-scaled font-bold text-[#445063] m-0">
+            Buka Rujukan Terkait di Tab Materi:
+          </p>
+          {fallbackCitations.map(({ label, target }) => {
+            const externalUrl = getExternalDocumentUrl(target.book);
+            return (
+              <div key={`${label}-${target.topicId}`} className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenMateri(target)}
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#E9F2FA] hover:bg-[#DCEAF7] active:bg-[#CEE3F6] border border-[#BBD4EC] text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                    <BookOpen
+                      className="w-5 h-5 text-[#0F4C81] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="text-sm-scaled font-bold text-[#0F4C81] underline decoration-[#0F4C81]/60 underline-offset-2 leading-snug">
+                        {label}
+                      </div>
+                      <div className="text-[13px] font-semibold text-[#445063] leading-snug">
+                        {target.topicTitle}
+                        {target.sectionHeading ? ` · ${target.sectionHeading}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    className="w-5 h-5 text-[#0F4C81] shrink-0"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {externalUrl && (
+                  <a
+                    href={externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#F3EEE3] border border-[#C9BFA9] text-sm-scaled font-bold text-[#0F4C81] inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Buka Dokumen Asli</span>
+                  </a>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
 
-export function TanyaTab() {
-  const [question, setQuestion] = useState('');
-  const [askedQuestion, setAskedQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [answerSource, setAnswerSource] = useState<AnswerSource | null>(null);
-  const [loading, setLoading] = useState(false);
+interface TanyaTabProps {
+  state: TanyaSessionState;
+  loading: boolean;
+  onChangeQuestion: (question: string) => void;
+  onSubmitQuestion: (question: string) => void;
+  onOpenMateri?: (target: MateriNavigationTarget) => void;
+}
+
+export function TanyaTab({
+  state,
+  loading,
+  onChangeQuestion,
+  onSubmitQuestion,
+  onOpenMateri,
+}: TanyaTabProps) {
+  const { question, askedQuestion, answer, answerSource, scrollY, answerNonce } =
+    state;
   const answerRef = useRef<HTMLDivElement | null>(null);
+  const lastHandledNonceRef = useRef<number>(answerNonce);
   const { isSupported, speakingId, toggleSpeak, stop } = useSpeechReader();
 
-  async function submitQuestion(textToAsk: string) {
-    const trimmed = textToAsk.trim();
-    if (!trimmed || loading) return;
+  // Pulihkan posisi scroll terakhir saat kembali dari Tab Materi / Latihan Kasus
+  useEffect(() => {
+    if (answer) {
+      const raf = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: scrollY, behavior: 'auto' });
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+    return undefined;
+    // Hanya dijalankan saat TanyaTab di-mount kembali
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    stop();
-    setQuestion(trimmed);
-    setAskedQuestion(trimmed);
-    setLoading(true);
-    setAnswer('');
-    setAnswerSource(null);
-
-    try {
-      const result = await askMajelisAssistant(trimmed);
-      setAnswer(result.answer);
-      setAnswerSource(result.source);
-      requestAnimationFrame(() => {
+  // Scroll halus ke kotak jawaban hanya ketika jawaban BARU selesai dimuat
+  useEffect(() => {
+    if (answer && answerNonce > lastHandledNonceRef.current) {
+      lastHandledNonceRef.current = answerNonce;
+      window.requestAnimationFrame(() => {
         answerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-    } finally {
-      setLoading(false);
     }
+  }, [answer, answerNonce]);
+
+  function submitQuestion(textToAsk: string) {
+    if (!textToAsk.trim() || loading) return;
+    stop();
+    onSubmitQuestion(textToAsk);
   }
 
   function handleFormSubmit(e: React.FormEvent) {
@@ -202,7 +345,7 @@ export function TanyaTab() {
             id="majelis-question-input"
             rows={3}
             value={question}
-            onChange={(e) => setQuestion(e.target.value)}
+            onChange={(e) => onChangeQuestion(e.target.value)}
             placeholder="Contoh: Bagaimana prosedur warga pindah tanpa surat attestasi?"
             className="w-full min-h-[108px] rounded-xl border-2 border-[#C9BFA9] bg-[#FAF7F0] px-3.5 py-3 pr-12 text-body-scaled text-[#141E2E] placeholder:text-[#6B7688] focus:border-[#0F4C81] focus:bg-white transition-colors resize-y"
           />
@@ -210,7 +353,7 @@ export function TanyaTab() {
             <button
               type="button"
               onClick={() => {
-                setQuestion('');
+                onChangeQuestion('');
                 stop();
               }}
               aria-label="Hapus teks pertanyaan"
@@ -312,7 +455,11 @@ export function TanyaTab() {
             )}
           </div>
 
-          <FormattedAnswer text={answer} />
+          <FormattedAnswer
+            text={answer}
+            askedQuestion={askedQuestion}
+            onOpenMateri={onOpenMateri}
+          />
         </div>
       )}
     </section>

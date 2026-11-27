@@ -1,5 +1,16 @@
 import type { BookKey } from './materiData';
 
+/**
+ * Konfigurasi URL Dokumen Sumber Asli (Opsional).
+ * Isi dengan tautan PDF / Google Drive / halaman dokumen resmi jika tersedia.
+ * Biarkan string kosong ('') apabila belum ada URL eksternal — aplikasi akan
+ * otomatis hanya menampilkan tautan buka ke Tab "Materi" internal tanpa tautan rusak.
+ */
+export const GKJ_SOURCE_DOCUMENT_URLS: Record<BookKey, string> = {
+  ppa: '',
+  tgtl: '',
+};
+
 export type TopicDomain =
   | 'ajaran-alkitab'
   | 'penyelamatan'

@@ -48,7 +48,7 @@ export default function App() {
       <div className="max-w-[480px] mx-auto min-h-dvh bg-[#FAF7F0] sm:border-x sm:border-[#E2D9C6] flex flex-col">
         <Header fontScale={fontScale} onChangeFontScale={setFontScale} />
 
-        <main className="flex-1 px-4 pt-4 pb-28">
+        <main className="flex-1 px-4 pt-4 pb-36">
           {activeTab === 'tanya' && <TanyaTab />}
           {activeTab === 'materi' && <MateriTab />}
           {activeTab === 'latihan' && <LatihanTab />}

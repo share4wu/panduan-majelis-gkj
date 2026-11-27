@@ -1,6 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import { GKJ_SEARCH_ITEMS } from '../data/gkjSearchData';
-import type { SearchKnowledgeItem } from '../data/gkjSearchData';
+import type { SearchKnowledgeItem, TopicDomain } from '../data/gkjSearchData';
+import { KASUS_LIST } from '../data/kasusData';
+import { ALL_MATERI_TOPICS } from '../data/materiData';
 
 export type AnswerSource = 'ai' | 'local';
 
@@ -65,6 +67,32 @@ const STOPWORDS = new Set([
   'mati',
   'lagi',
   'ulang',
+  'punya',
+  'memiliki',
+  'lebih',
+  'satu',
+  'dua',
+  'tiga',
+  'jemaat',
+  'warga',
+  'orang',
+  'orangtua',
+  'anggota',
+  'bagian',
+  'perkara',
+  'masalah',
+  'kasus',
+  'soal',
+  'hal',
+  'hanya',
+  'saja',
+  'tetap',
+  'bukan',
+  'tidak',
+  'misal',
+  'misalnya',
+  'ingin',
+  'mau',
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
@@ -73,6 +101,11 @@ const SYNONYM_MAP: Record<string, string[]> = {
   nikah: ['nikah', 'pernikahan'],
   diberkati: ['nikah', 'pernikahan', 'pemberkatan'],
   pemberkatan: ['nikah', 'pernikahan'],
+  poligami: ['poligami', 'monogami', 'istri', 'suami'],
+  poliandri: ['poligami', 'monogami', 'istri', 'suami'],
+  istri: ['istri', 'suami', 'nikah', 'pernikahan', 'poligami'],
+  suami: ['istri', 'suami', 'nikah', 'pernikahan', 'poligami'],
+  selingkuh: ['poligami', 'perzinahan', 'zina'],
   cerai: ['cerai', 'perceraian', 'janda', 'duda'],
   bercerai: ['cerai', 'perceraian', 'janda', 'duda'],
   perceraian: ['cerai', 'perceraian', 'janda', 'duda'],
@@ -89,9 +122,61 @@ const SYNONYM_MAP: Record<string, string[]> = {
   dana: ['harta', 'keuangan', 'idkk'],
   pemekaran: ['pembiakan', 'pepanthan'],
   pendewasaan: ['pembiakan', 'pepanthan'],
-  lansia: ['adiyuswa', 'sakit'],
+  lansia: ['lansia', 'adiyuswa', 'sakit'],
+  adiyuswa: ['lansia', 'adiyuswa', 'sakit'],
   pemilu: ['politik', 'negara'],
 };
+
+const FAMILY_SACRAMENT_TRIGGERS = new Set([
+  'nikah',
+  'menikah',
+  'pernikahan',
+  'kawin',
+  'istri',
+  'suami',
+  'poligami',
+  'poliandri',
+  'cerai',
+  'perceraian',
+  'janda',
+  'duda',
+  'baptis',
+  'baptisan',
+  'sidi',
+  'perjamuan',
+  'katekisasi',
+  'selingkuh',
+  'zina',
+]);
+
+const ALLOWED_FAMILY_DOMAINS = new Set<TopicDomain>([
+  'nikah-monogami-poligami',
+  'nikah-cerai',
+  'nikah-beda-agama',
+  'nikah-beda-gereja',
+  'baptis-anak',
+  'baptis-dewasa-sidi',
+  'perjamuan',
+  'ibadah-katekisasi',
+]);
+
+const OTHER_DOMAIN_EXPLICIT_TRIGGERS = new Set([
+  'penatua',
+  'diaken',
+  'pendeta',
+  'majelis',
+  'pepanthan',
+  'klasis',
+  'sinode',
+  'idkk',
+  'audit',
+  'politik',
+  'negara',
+  'attestasi',
+  'atestasi',
+  'kuorum',
+  'pmg',
+]);
 
 function buildFullClientCorpus(): string {
   const ppaList = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'ppa')
@@ -137,60 +222,188 @@ Rujukan TGTL & Pedoman: (Bab/Bagian, Pasal, hal. ... — atau nyatakan bila tida
 SUMBER REFERENSI RESMI GKJ:
 ${buildFullClientCorpus()}`;
 
-function tokenize(text: string): string[] {
+function tokenize(text: string): { rawTokens: string[]; expandedTokens: string[] } {
   const cleaned = text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 2);
+    .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
 
   const expanded = new Set<string>();
   for (const token of cleaned) {
-    if (!STOPWORDS.has(token)) {
-      expanded.add(token);
-      const syns = SYNONYM_MAP[token];
-      if (syns) {
-        syns.forEach((s) => expanded.add(s));
-      }
+    expanded.add(token);
+    const syns = SYNONYM_MAP[token];
+    if (syns) {
+      syns.forEach((s) => expanded.add(s));
     }
   }
-  return Array.from(expanded);
+  return { rawTokens: cleaned, expandedTokens: Array.from(expanded) };
 }
 
 function scoreItem(
   item: SearchKnowledgeItem,
   normalizedQuery: string,
-  tokens: string[]
-): number {
+  rawTokens: string[]
+): { score: number; directHits: number } {
   let score = 0;
+  let directHits = 0;
+
+  const hasNegatedDivorce = /\b(tanpa|belum|tidak|bukan)\s+(?:ber)?cerai\b/.test(
+    normalizedQuery
+  );
+  if (item.domain === 'nikah-cerai' && hasNegatedDivorce) {
+    return { score: 0, directHits: 0 };
+  }
 
   for (const phrase of item.phrases) {
     if (normalizedQuery.includes(phrase)) {
-      score += 22;
+      score += 24;
+      directHits += 2;
     }
   }
 
-  const titleLower = item.title.toLowerCase();
+  const titleWords = new Set(
+    item.title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+  );
   const bodyLower = `${item.directStance} ${item.points.join(' ')}`.toLowerCase();
 
-  for (const token of tokens) {
-    if (item.keywords.includes(token)) {
-      score += 6;
-    } else if (
-      item.keywords.some((kw) => kw.includes(token) || token.includes(kw))
-    ) {
-      score += 3;
-    }
+  for (const rawToken of rawTokens) {
 
-    if (titleLower.includes(token)) {
-      score += 5;
+    const group = [rawToken, ...(SYNONYM_MAP[rawToken] ?? [])];
+    if (group.some((t) => item.keywords.includes(t))) {
+      score += 8;
+      directHits += 1;
     }
-    if (bodyLower.includes(token)) {
-      score += 1.5;
+    if (group.some((t) => titleWords.has(t))) {
+      score += 6;
+      directHits += 1;
     }
   }
 
-  return score;
+  // Hanya beri bonus kecocokan isi paragraf apabila sudah ada minimal 1 kecocokan topik yang kuat
+  if (directHits > 0) {
+    for (const rawToken of rawTokens) {
+      const group = [rawToken, ...(SYNONYM_MAP[rawToken] ?? [])];
+      if (group.some((t) => bodyLower.includes(t))) {
+        score += 1.5;
+      }
+    }
+  }
+
+  return { score, directHits };
+}
+
+function searchMateriAndKasusFallback(
+  rawTokens: string[],
+  expandedTokens: string[],
+  isFamilyScopedOnly: boolean
+): string | null {
+  if (rawTokens.length === 0) return null;
+
+  // Pencarian cadangan ke materiData.ts (wajib minimal 2 kata kunci cocok di teks/judul)
+  const materiHits = ALL_MATERI_TOPICS.filter((topic) => {
+    if (isFamilyScopedOnly) {
+      return (
+        topic.id === 'ppa-bab4-gereja' ||
+        topic.id === 'ppa-bab6-warisan-rohani' ||
+        topic.id === 'tgtl-pedoman-sakramen-pernikahan' ||
+        topic.id === 'tgtl-tugas-panggilan'
+      );
+    }
+    return true;
+  })
+    .map((topic) => {
+      const fullText = `${topic.title} ${topic.shortDesc} ${topic.sections
+        .map((s) => `${s.heading} ${s.points.join(' ')}`)
+        .join(' ')}`.toLowerCase();
+      let matchedDistinct = 0;
+      let titleHits = 0;
+      for (const token of expandedTokens) {
+        if (topic.title.toLowerCase().includes(token)) titleHits += 1;
+        if (fullText.includes(token)) matchedDistinct += 1;
+      }
+      const bestSection = topic.sections
+        .map((sec) => {
+          const secText = `${sec.heading} ${sec.points.join(' ')}`.toLowerCase();
+          const secScore = expandedTokens.reduce(
+            (acc, t) => acc + (secText.includes(t) ? 1 : 0),
+            0
+          );
+          return { sec, secScore };
+        })
+        .sort((a, b) => b.secScore - a.secScore)[0];
+
+      return {
+        topic,
+        matchedDistinct,
+        score: titleHits * 8 + matchedDistinct * 3,
+        bestSection: bestSection?.sec ?? topic.sections[0],
+      };
+    })
+    .filter((x) => x.matchedDistinct >= 2 && x.score >= 10)
+    .sort((a, b) => b.score - a.score);
+
+  const kasusHits = KASUS_LIST.filter((kasus) => {
+    if (isFamilyScopedOnly) {
+      return /Pernikahan|Sakramen|Baptis/i.test(kasus.category);
+    }
+    return true;
+  })
+    .map((kasus) => {
+      const fullText = `${kasus.category} ${kasus.scenario} ${kasus.question} ${kasus.explanation}`.toLowerCase();
+      let matchedDistinct = 0;
+      for (const token of expandedTokens) {
+        if (fullText.includes(token)) matchedDistinct += 1;
+      }
+      return { kasus, matchedDistinct, score: matchedDistinct * 4 };
+    })
+    .filter((x) => x.matchedDistinct >= 2 && x.score >= 10)
+    .sort((a, b) => b.score - a.score);
+
+  const topMateri = materiHits[0];
+  const topKasus = kasusHits[0];
+
+  if (!topMateri && !topKasus) {
+    return null;
+  }
+
+  if (topKasus && (!topMateri || topKasus.score >= topMateri.score)) {
+    const k = topKasus.kasus;
+    const correctOption = k.options[k.correctIndex];
+    return [
+      `**Sikap Utama:** ${correctOption}`,
+      '',
+      '### Menurut TGTL & Pedoman (Aturan Pelaksanaan):',
+      `- ${k.explanation}`,
+      `Rujukan TGTL & Pedoman: ${k.reference}`,
+      '',
+      '### Langkah Terarah bagi Majelis:',
+      `- Anda dapat meninjau studi kasus ini secara lengkap di Tab **Latihan Kasus** (topik: ${k.category}).`,
+    ].join('\n');
+  }
+
+  const m = topMateri!;
+  const isPpa = m.topic.book === 'ppa';
+  const sectionHeading = isPpa
+    ? '### Menurut PPA GKJ (Dasar Ajaran):'
+    : '### Menurut TGTL & Pedoman (Aturan Pelaksanaan):';
+  const rujukanLabel = isPpa
+    ? `Rujukan PPA GKJ 2019: ${m.bestSection.reference}`
+    : `Rujukan TGTL & Pedoman: ${m.bestSection.reference}`;
+
+  return [
+    `**Sikap Utama:** ${m.bestSection.points[0] ?? m.topic.shortDesc}`,
+    '',
+    sectionHeading,
+    ...m.bestSection.points.slice(0, 4).map((p) => `- ${p}`),
+    rujukanLabel,
+    '',
+    '### Langkah Terarah bagi Majelis:',
+    `- Buka Tab **Materi** -> **${isPpa ? 'Buku 1: PPA GKJ' : 'Buku 2: TGTL & Pedoman'}** -> **${m.topic.title}** untuk membaca uraian dan mendengarkan audio.`,
+  ].join('\n');
 }
 
 export function searchLocalGkjKnowledge(question: string): string {
@@ -200,25 +413,53 @@ export function searchLocalGkjKnowledge(question: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  const tokens = tokenize(normalizedQuery);
+  const { rawTokens, expandedTokens } = tokenize(normalizedQuery);
 
-  const rankedPpa = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'ppa')
-    .map((item) => ({ item, score: scoreItem(item, normalizedQuery, tokens) }))
-    .filter((x) => x.score >= 6)
+  const hasFamilyTrigger = expandedTokens.some((t) =>
+    FAMILY_SACRAMENT_TRIGGERS.has(t)
+  );
+  const hasOtherDomainTrigger = expandedTokens.some((t) =>
+    OTHER_DOMAIN_EXPLICIT_TRIGGERS.has(t)
+  );
+  const isFamilyScopedOnly = hasFamilyTrigger && !hasOtherDomainTrigger;
+
+  const eligibleItems = isFamilyScopedOnly
+    ? GKJ_SEARCH_ITEMS.filter((i) => ALLOWED_FAMILY_DOMAINS.has(i.domain))
+    : GKJ_SEARCH_ITEMS;
+
+  const rankedPpa = eligibleItems
+    .filter((i) => i.book === 'ppa')
+    .map((item) => {
+      const { score, directHits } = scoreItem(
+        item,
+        normalizedQuery,
+        rawTokens
+      );
+      return { item, score, directHits };
+    })
+    .filter((x) => x.directHits >= 1 && x.score >= 10)
     .sort((a, b) => b.score - a.score);
 
-  const rankedTgtl = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'tgtl')
-    .map((item) => ({ item, score: scoreItem(item, normalizedQuery, tokens) }))
-    .filter((x) => x.score >= 6)
+  const rankedTgtl = eligibleItems
+    .filter((i) => i.book === 'tgtl')
+    .map((item) => {
+      const { score, directHits } = scoreItem(
+        item,
+        normalizedQuery,
+        rawTokens
+      );
+      return { item, score, directHits };
+    })
+    .filter((x) => x.directHits >= 1 && x.score >= 10)
     .sort((a, b) => b.score - a.score);
 
   const bestTgtlEntry = rankedTgtl[0] ?? null;
   const bestPpaEntry = rankedPpa[0] ?? null;
 
-  // Pastikan pasangan PPA tetap relevan secara domain dengan topik TGTL terbaik (mencegah nyasar ke topik lain seperti politik atau perceraian)
   let selectedPpa: SearchKnowledgeItem | null = bestPpaEntry?.item ?? null;
   const selectedTgtl: SearchKnowledgeItem | null = bestTgtlEntry?.item ?? null;
 
+  // Pastikan pasangan PPA tetap relevan secara domain dengan topik TGTL terbaik
   if (selectedTgtl && bestTgtlEntry && bestTgtlEntry.score >= 12) {
     const sameDomainPpa = rankedPpa.find(
       (entry) => entry.item.domain === selectedTgtl.domain
@@ -226,12 +467,30 @@ export function searchLocalGkjKnowledge(question: string): string {
     selectedPpa = sameDomainPpa ? sameDomainPpa.item : null;
   }
 
+  // Jika belum ada kecocokan kuat di indeks utama, coba cari di materiData.ts dan kasusData.ts
   if (!selectedPpa && !selectedTgtl) {
+    const fallbackMatch = searchMateriAndKasusFallback(
+      rawTokens,
+      expandedTokens,
+      isFamilyScopedOnly
+    );
+    if (fallbackMatch) {
+      return fallbackMatch;
+    }
+
+    const suggestionHint = isFamilyScopedOnly
+      ? 'Tab **Materi** (Buku 1: Bab IV/VI atau Buku 2: Pedoman Sakramen & Pernikahan) dan Tab **Latihan Kasus** (kasus pernikahan/sakramen).'
+      : 'Tab **Materi** (Buku 1: PPA GKJ dan Buku 2: TGTL & Pedoman) atau Tab **Latihan Kasus**.';
+
     return [
-      '**Sikap Utama:** Kata kunci tersebut belum ditemukan secara spesifik dalam ringkasan dokumen internal PPA GKJ 2019 maupun TGTL & Pedoman GKJ.',
+      '**Sikap Utama:** Topik spesifik tersebut belum tercantum secara rinci dalam ringkasan pencarian lokal PPA GKJ 2019 maupun TGTL & Pedoman GKJ.',
       '',
-      '- Coba kata kunci singkat seperti: **baptis anak**, **perjamuan**, **nikah beda agama**, **nikah beda gereja**, **menikah lagi**, **cerai hidup**, **attestasi**, **penatua**, **kuorum PMG**, atau **pepanthan**.',
-      '- Anda juga dapat membuka Tab **Materi** di bawah untuk membaca per bab.',
+      '- Pencarian lokal sengaja tidak memaksakan jawaban dari topik lain yang tidak berkaitan agar Majelis tidak memperoleh rujukan yang keliru.',
+      '- Bila memerlukan peneguhan khusus atau penanganan kasus di luar ketentuan umum, hal tersebut perlu dibahas secara pastoral transformatif dalam Persidangan Majelis Gereja.',
+      '',
+      '### Langkah Terarah bagi Majelis:',
+      `- Silakan buka ${suggestionHint}`,
+      '- Jika tersedia koneksi internet dan Asisten AI aktif, ajukan pertanyaan kembali untuk memperoleh rujukan ayat Alkitab serta penjelasan pastoral yang selaras.',
     ].join('\n');
   }
 

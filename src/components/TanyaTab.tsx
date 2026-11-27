@@ -58,14 +58,25 @@ function FormattedAnswer({ text }: { text: string }) {
 
         if (/^#{1,3}\s+/.test(line)) {
           const heading = line.replace(/^#{1,3}\s+/, '').replace(/\*\*/g, '');
-          const isBookSection =
-            /^Menurut\s+(PPA|TGTL)/i.test(heading);
+          const isBookSection = /^Menurut\s+(PPA|TGTL)/i.test(heading);
+          const isActionSection = /^Langkah\s+Terarah/i.test(heading);
 
           if (isBookSection) {
             return (
               <h4
                 key={index}
                 className="mt-4 first:mt-0 px-3.5 py-2.5 rounded-xl bg-[#E9F2FA] border border-[#C6DCF0] font-serif-title font-bold text-[#0F4C81] text-heading-scaled"
+              >
+                {heading}
+              </h4>
+            );
+          }
+
+          if (isActionSection) {
+            return (
+              <h4
+                key={index}
+                className="mt-4 first:mt-0 px-3.5 py-2.5 rounded-xl bg-[#F3EEE3] border border-[#D8CEBA] font-serif-title font-bold text-[#141E2E] text-heading-scaled"
               >
                 {heading}
               </h4>

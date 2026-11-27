@@ -52,13 +52,15 @@ const STOPWORDS = new Set([
   'tolong',
   'jelaskan',
   'mohon',
+  'secara',
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
   kawin: ['nikah', 'pernikahan', 'pemberkatan'],
   menikah: ['nikah', 'pernikahan', 'pemberkatan'],
+  diberkati: ['nikah', 'pernikahan', 'pemberkatan'],
   pemberkatan: ['nikah', 'pernikahan'],
-  pindah: ['attestasi', 'perpindahan', 'warga'],
+  pindah: ['attestasi', 'perpindahan'],
   atestasi: ['attestasi', 'pindah', 'perpindahan'],
   pensiun: ['emeritus', 'pendeta'],
   protes: ['keberatan', 'sah'],
@@ -70,7 +72,6 @@ const SYNONYM_MAP: Record<string, string[]> = {
   pemekaran: ['pembiakan', 'pepanthan'],
   pendewasaan: ['pembiakan', 'pepanthan'],
   lansia: ['adiyuswa', 'sakit'],
-  agama: ['agama', 'lain', 'toleransi', 'dialog'],
   pemilu: ['politik', 'negara'],
 };
 
@@ -92,23 +93,25 @@ function buildFullClientCorpus(): string {
   return `=== BUKU 1: PPA GKJ EDISI 2019 (DASAR AJARAN) ===\n${ppaList}\n\n=== BUKU 2: TGTL 2015 & PEDOMAN-PEDOMAN GKJ 2018 (ATURAN PELAKSANAAN) ===\n${tgtlList}`;
 }
 
-const CLIENT_SYSTEM_INSTRUCTION = `Anda adalah "Asisten Cerdas Majelis GKJ", pendamping belajar dan pelayanan bagi anggota Majelis Gereja Kristen Jawa (Penatua, Diaken, dan Pendeta), termasuk warga adiyuswa (lansia).
+const CLIENT_SYSTEM_INSTRUCTION = `Anda adalah "Asisten Cerdas Majelis GKJ", pendamping praktis bagi anggota Majelis GKJ (Penatua, Diaken, dan Pendeta), termasuk warga adiyuswa.
 
 ATURAN MUTLAK:
-1. Jawablah HANYA berdasarkan isi dua dokumen resmi GKJ di bawah ini:
-   - Pokok-pokok Ajaran GKJ (PPA GKJ) Edisi 2019
-   - Tata Gereja dan Tata Laksana (TGTL) GKJ 2015 & Pedoman-pedoman GKJ 2018
-2. JANGAN mengarang aturan, ayat, pasal, atau halaman yang tidak ada di referensi.
-3. Apabila hal yang ditanyakan tidak diatur dalam kedua dokumen tersebut, sampaikan dengan ramah bahwa hal itu belum diatur secara khusus di PPA GKJ 2019 maupun TGTL & Pedoman GKJ, dan sarankan pembahasan secara pastoral transformatif di Persidangan Majelis Gereja.
-4. Gunakan bahasa Indonesia yang hangat, santun, kalimat pendek, serta poin-poin ("-") agar nyaman dibaca warga dewasa dan adiyuswa.
-5. PISAHKAN jawaban secara tegas menggunakan dua sub-judul baku berikut (bila terkait keduanya, tampilkan keduanya terpisah; bila hanya ada di satu buku, jelaskan secara singkat untuk buku satunya):
+1. Jawablah HANYA berdasarkan isi dua dokumen resmi GKJ di bawah ini (PPA GKJ 2019 dan TGTL & Pedoman GKJ). Jangan mengarang pasal atau halaman.
+2. Buat jawaban SINGKAT, PADAT, dan LANGSUNG PADA POKOK MASALAH agar mudah dibaca cepat di layar HP:
+   - Maksimal 3 sampai 5 poin pendek per bagian (satu kalimat singkat per poin).
+   - Hindari paragraf pembuka atau penutup yang panjang dan bertele-tele.
+3. Apabila tidak diatur dalam kedua dokumen, nyatakan singkat dan sarankan pembahasan pastoral transformatif di Persidangan Majelis Gereja.
+4. WAJIB gunakan struktur baku di bawah ini (pisahkan kedua buku bila relevan):
 ### Menurut PPA GKJ (Dasar Ajaran):
-- (poin-poin dari PPA GKJ 2019)
-Rujukan PPA GKJ 2019: (Bab dan Halaman)
+- (maks. 3–5 poin pendek; bila hanya diuraikan prinsip umumnya, sebutkan singkat)
+Rujukan PPA GKJ 2019: (Bab, hal. ...)
 
 ### Menurut TGTL & Pedoman (Aturan Pelaksanaan):
-- (poin-poin dari TGTL & Pedoman GKJ)
-Rujukan TGTL & Pedoman: (Bab/Bagian, Pasal, dan Halaman)
+- (maks. 3–5 poin pendek langsung menjawab boleh/tidaknya, syarat, dan prosedurnya)
+Rujukan TGTL & Pedoman: (Bab/Bagian, Pasal, hal. ...)
+
+### Langkah Terarah bagi Majelis:
+- (1–2 poin tindakan praktis saat percakapan gerejawi, perkunjungan, atau rapat Majelis)
 
 SUMBER REFERENSI RESMI GKJ:
 ${buildFullClientCorpus()}`;
@@ -142,7 +145,7 @@ function scoreItem(
 
   for (const phrase of item.phrases) {
     if (normalizedQuery.includes(phrase)) {
-      score += 14;
+      score += 18;
     }
   }
 
@@ -152,15 +155,17 @@ function scoreItem(
   for (const token of tokens) {
     if (item.keywords.includes(token)) {
       score += 6;
-    } else if (item.keywords.some((kw) => kw.includes(token) || token.includes(kw))) {
-      score += 4;
+    } else if (
+      item.keywords.some((kw) => kw.includes(token) || token.includes(kw))
+    ) {
+      score += 3;
     }
 
     if (titleLower.includes(token)) {
       score += 5;
     }
     if (bodyLower.includes(token)) {
-      score += 2;
+      score += 1.5;
     }
   }
 
@@ -176,63 +181,78 @@ export function searchLocalGkjKnowledge(question: string): string {
 
   const tokens = tokenize(normalizedQuery);
 
-  const scoredPpa = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'ppa')
+  const rankedPpa = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'ppa')
     .map((item) => ({ item, score: scoreItem(item, normalizedQuery, tokens) }))
-    .filter((x) => x.score >= 4)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 2);
+    .filter((x) => x.score >= 5)
+    .sort((a, b) => b.score - a.score);
 
-  const scoredTgtl = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'tgtl')
+  const rankedTgtl = GKJ_SEARCH_ITEMS.filter((i) => i.book === 'tgtl')
     .map((item) => ({ item, score: scoreItem(item, normalizedQuery, tokens) }))
-    .filter((x) => x.score >= 4)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 2);
+    .filter((x) => x.score >= 5)
+    .sort((a, b) => b.score - a.score);
 
-  if (scoredPpa.length === 0 && scoredTgtl.length === 0) {
+  const topPpa = rankedPpa[0]?.item ?? null;
+  const topTgtl = rankedTgtl[0]?.item ?? null;
+
+  if (!topPpa && !topTgtl) {
     return [
-      'Salam kasih, Bapak/Ibu Majelis. Kata kunci tersebut belum ditemukan secara spesifik dalam ringkasan dokumen internal PPA GKJ 2019 maupun TGTL & Pedoman GKJ.',
+      'Kata kunci tersebut belum ditemukan di ringkasan internal PPA GKJ 2019 maupun TGTL & Pedoman GKJ.',
       '',
-      'Silakan coba gunakan kata kunci yang lebih singkat (misalnya: **baptis anak**, **perjamuan**, **nikah beda gereja**, **attestasi**, **penatua**, **diaken**, **kuorum PMG**, **keberatan sah**, **pepanthan**, atau **IDKK**), atau buka Tab **Materi** di bawah untuk membaca per bab.',
+      '- Coba kata kunci singkat seperti: **baptis anak**, **perjamuan**, **nikah beda agama**, **nikah beda gereja**, **attestasi**, **penatua**, **kuorum PMG**, atau **pepanthan**.',
+      '- Anda juga dapat membuka Tab **Materi** di bawah untuk membaca per bab.',
     ].join('\n');
   }
 
   const parts: string[] = [];
 
-  parts.push('### Menurut PPA GKJ (Dasar Ajaran):');
-  if (scoredPpa.length > 0) {
-    for (const { item } of scoredPpa) {
-      parts.push(`**${item.title}**`);
-      for (const point of item.points) {
-        parts.push(`- ${point}`);
-      }
+  if (topPpa) {
+    parts.push('### Menurut PPA GKJ (Dasar Ajaran):');
+    for (const point of topPpa.points.slice(0, 4)) {
+      parts.push(`- ${point}`);
     }
-    parts.push(
-      `Rujukan PPA GKJ 2019: ${scoredPpa.map((s) => s.item.reference).join(' ; ')}`
-    );
+    parts.push(`Rujukan PPA GKJ 2019: ${topPpa.reference}`);
   } else {
+    parts.push('### Menurut PPA GKJ (Dasar Ajaran):');
     parts.push(
-      '- Topik teknis yang ditanyakan tidak diatur secara rinci dalam buku PPA GKJ Edisi 2019; silakan merujuk pada aturan pelaksanaan di bawah.'
+      '- Topik teknis ini tidak diatur rinci di PPA GKJ 2019; pelaksanaannya merujuk langsung pada TGTL & Pedoman di bawah.'
     );
     parts.push('Rujukan PPA GKJ 2019: Tidak diatur secara khusus.');
   }
 
   parts.push('');
-  parts.push('### Menurut TGTL & Pedoman (Aturan Pelaksanaan):');
-  if (scoredTgtl.length > 0) {
-    for (const { item } of scoredTgtl) {
-      parts.push(`**${item.title}**`);
-      for (const point of item.points) {
-        parts.push(`- ${point}`);
-      }
+
+  if (topTgtl) {
+    parts.push('### Menurut TGTL & Pedoman (Aturan Pelaksanaan):');
+    for (const point of topTgtl.points.slice(0, 4)) {
+      parts.push(`- ${point}`);
     }
-    parts.push(
-      `Rujukan TGTL & Pedoman: ${scoredTgtl.map((s) => s.item.reference).join(' ; ')}`
-    );
+    parts.push(`Rujukan TGTL & Pedoman: ${topTgtl.reference}`);
   } else {
+    parts.push('### Menurut TGTL & Pedoman (Aturan Pelaksanaan):');
     parts.push(
-      '- Topik teologis/ajaran ini berfokus pada pokok iman dalam PPA GKJ 2019 dan tidak diatur sebagai pasal teknis tersendiri di TGTL & Pedoman.'
+      '- Topik ajaran iman ini berpusat pada PPA GKJ 2019 dan tidak diatur sebagai pasal prosedural tersendiri di TGTL & Pedoman.'
     );
     parts.push('Rujukan TGTL & Pedoman: Tidak diatur secara khusus.');
+  }
+
+  const actionPool: string[] = [];
+  if (topTgtl) {
+    actionPool.push(...topTgtl.actionSteps);
+  }
+  if (topPpa && actionPool.length < 2) {
+    for (const step of topPpa.actionSteps) {
+      if (!actionPool.includes(step)) {
+        actionPool.push(step);
+      }
+    }
+  }
+
+  if (actionPool.length > 0) {
+    parts.push('');
+    parts.push('### Langkah Terarah bagi Majelis:');
+    for (const step of actionPool.slice(0, 2)) {
+      parts.push(`- ${step}`);
+    }
   }
 
   return parts.join('\n');

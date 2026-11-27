@@ -1,0 +1,8 @@
+{
+  "name": "Panduan Praktis Majelis GKJ",
+  "description": "Panduan praktis dan pembelajaran interaktif bagi Majelis Gereja Kristen Jawa berdasarkan PPA GKJ Edisi 2019 dan TGTL serta Pedoman-pedoman GKJ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

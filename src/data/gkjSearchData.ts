@@ -1,10 +1,31 @@
 import type { BookKey } from './materiData';
 
+export type TopicDomain =
+  | 'ajaran-alkitab'
+  | 'penyelamatan'
+  | 'majelis-kepemimpinan'
+  | 'majelis-sidang'
+  | 'baptis-anak'
+  | 'baptis-dewasa-sidi'
+  | 'perjamuan'
+  | 'nikah-cerai'
+  | 'nikah-beda-agama'
+  | 'nikah-beda-gereja'
+  | 'attestasi'
+  | 'ibadah-katekisasi'
+  | 'pepanthan-klasis'
+  | 'harta-audit'
+  | 'etika-alam'
+  | 'negara-politik'
+  | 'warisan-rohani';
+
 export interface SearchKnowledgeItem {
   id: string;
   book: BookKey;
+  domain: TopicDomain;
   title: string;
   reference: string;
+  directStance: string;
   keywords: string[];
   phrases: string[];
   points: string[];
@@ -16,8 +37,11 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
   {
     id: 'ppa-ajaran-alkitab',
     book: 'ppa',
+    domain: 'ajaran-alkitab',
     title: 'Fungsi PPA GKJ & Kewibawaan Alkitab',
     reference: 'PPA GKJ 2019 Pendahuluan, Bab I–II (hal. 1–21)',
+    directStance:
+      'Pada prinsipnya, PPA GKJ adalah pedoman iman dan pelayanan GKJ, namun Alkitab tetap memiliki kewibawaan mutlak yang lebih tinggi.',
     keywords: [
       'ppa',
       'ajaran',
@@ -41,21 +65,24 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'prinsip reformasi',
     ],
     points: [
-      'PPA GKJ berfungsi sebagai pengakuan iman, ajaran gereja, dan pedoman hidup serta pelayanan GKJ.',
-      'PPA GKJ bersumber pada Alkitab (66 kitab), tetapi tidak menggantikan Alkitab; Alkitab berwibawa mutlak.',
+      'PPA GKJ berfungsi sebagai pengakuan iman, ajaran gereja, dan pedoman hidup warga serta Majelis.',
+      'Alkitab (66 kitab kanonik: 39 PL, 27 PB) tidak tergantikan oleh PPA GKJ.',
       'Roh Kudus menolong manusia memahami Alkitab tanpa merampas kebebasan manusia.',
-      'Ajaran gereja dapat diperbaiki lewat prosedur sah bila ada kekeliruan tafsir atau tuntutan zaman.',
+      'Ajaran gereja dapat diperbaiki lewat prosedur sah bila ada kekeliruan tafsir atau tantangan zaman.',
     ],
     actionSteps: [
-      'Pastikan pembinaan warga dan katekisasi selalu mendudukkan Alkitab sebagai rujukan tertinggi di atas aturan manusia.',
-      'Pelajari ringkasan lengkapnya di Tab Materi: Buku 1 (Pendahuluan, Bab I & Bab II).',
+      'Pastikan pembinaan jemaat selalu mendudukkan Alkitab sebagai rujukan utama di atas aturan gereja.',
+      'Baca selengkapnya pada Tab Materi: Buku 1 (Pendahuluan, Bab I & Bab II).',
     ],
   },
   {
     id: 'ppa-penyelamatan-tritunggal',
     book: 'ppa',
+    domain: 'penyelamatan',
     title: 'Penyelamatan Allah, Tritunggal & Pertobatan',
     reference: 'PPA GKJ 2019 Bab III (hal. 22–34)',
+    directStance:
+      'Pada prinsipnya, keselamatan adalah anugerah Allah melalui pengorbanan Yesus Kristus (solo Christo), bukan hasil usaha atau takdir mati.',
     keywords: [
       'selamat',
       'penyelamatan',
@@ -80,21 +107,24 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'sikap percaya',
     ],
     points: [
-      'Dosa adalah pemberontakan terhadap Allah; manusia diselamatkan semata karena anugerah lewat Kristus (solo Christo).',
-      'Tritunggal dipahami secara fungsional-soteriologis: Allah yang esa berkarya sebagai Bapa (Israel), Anak (Yesus), dan Roh Kudus (Pentakosta hingga kini).',
-      'Pertobatan ada dua: pertobatan dasar (sekali saat mulai percaya) dan pertobatan senantiasa seumur hidup.',
-      'Keselamatan bukan takdir mati, melainkan melibatkan tanggung jawab dan dipelihara dalam persekutuan gereja.',
+      'Dosa adalah pemberontakan manusia terhadap Allah; hanya Kristus yang memulihkan hubungan manusia dengan Allah.',
+      'Tritunggal dipahami secara fungsional-soteriologis: Bapa (Israel), Anak (Yesus), dan Roh Kudus (Pentakosta hingga kini).',
+      'Pertobatan ada dua: pertobatan dasar (awal percaya) dan pertobatan senantiasa seumur hidup.',
+      'Keselamatan dipelihara bersama dalam persekutuan dan penggembalaan gereja.',
     ],
     actionSteps: [
-      'Tekankan dalam perkunjungan bahwa karya baik warga adalah ucapan syukur atas keselamatan, bukan syarat untuk diselamatkan.',
-      'Dampingi warga yang bergumul dengan pertobatan senantiasa secara penuh kasih dan pengampunan.',
+      'Tekankan dalam perkunjungan bahwa perbuatan baik adalah ucapan syukur karena sudah diselamatkan.',
+      'Dampingi warga dalam pertobatan senantiasa dengan sikap penuh kasih dan pemulihan.',
     ],
   },
   {
     id: 'ppa-gereja-kepemimpinan',
     book: 'ppa',
+    domain: 'majelis-kepemimpinan',
     title: 'Tugas Panggilan & Kepemimpinan Majelis',
     reference: 'PPA GKJ 2019 Bab IV.1–4 (hal. 35–46)',
+    directStance:
+      'Secara ajaran, kepemimpinan GKJ berbentuk dewan kolektif (Majelis Gereja) berdasarkan imamat am orang percaya dengan asas kesederajatan dan pemerataan.',
     keywords: [
       'panggilan',
       'bersaksi',
@@ -117,26 +147,29 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'tugas diaken',
       'tugas pendeta',
       'masa jabatan',
+      'masa jabatan majelis',
       'kepemimpinan gereja',
       'asas pemerataan',
       'asas kesederajatan',
     ],
     points: [
-      'Tugas panggilan gereja: bersaksi kepada yang belum mendengar dan memelihara keselamatan warga yang percaya.',
-      'Kepemimpinan berbentuk dewan (Majelis Gereja), bukan pemimpin tunggal, berdasar imamat am orang percaya.',
-      'Dijalankan dengan asas kesederajatan (sama di hadapan Allah) dan pemerataan (dibatasi jangka waktu tertentu).',
-      'Pembagian tugas: Penatua menata kehidupan & penggembalaan, Pendeta mengajar Firman, Diaken melayani kasih (diakonia).',
+      'Tugas panggilan gereja: bersaksi kepada yang belum mendengar dan memelihara keselamatan warga.',
+      'Majelis bukan pemimpin tunggal; semua pejabat setara di hadapan Allah dan dibatasi masa jabatannya (asas pemerataan).',
+      'Penatua bertugas mengatur kehidupan & penggembalaan, Pendeta mengajar Firman, dan Diaken melayani kasih (diakonia).',
     ],
     actionSteps: [
-      'Jaga semangat kolektif dan kesetaraan antarpejabat dalam setiap Persidangan Majelis Gereja.',
-      'Pastikan regenerasi kepemimpinan berjalan sesuai asas pemerataan agar banyak warga berkesempatan melayani.',
+      'Jaga kepemimpinan kolektif yang setara dalam setiap rapat Majelis tanpa dominasi pribadi.',
+      'Pastikan pembagian tugas Penatua, Diaken, dan Pendeta berjalan saling melengkapi.',
     ],
   },
   {
     id: 'ppa-ibadah-baptis',
     book: 'ppa',
+    domain: 'baptis-anak',
     title: 'Dasar Ajaran Ibadah & Sakramen Baptis',
     reference: 'PPA GKJ 2019 Bab IV.5–6 (hal. 46–50)',
+    directStance:
+      'Pada prinsipnya, anak dari keluarga Kristen wajib dibaptis sebagai meterai persekutuan umat Allah, dan kelak saat dewasa wajib mengaku percaya (sidi).',
     keywords: [
       'ibadah',
       'dialogis',
@@ -157,27 +190,28 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
     ],
     points: [
       'Ibadah adalah pertemuan dialogis antara Allah dan umat (bukan ritual magis).',
-      'Sakramen Baptis bermakna meterai penyelamatan dengan unsur dasar air yang dipercikkan dalam nama Bapa, Anak, dan Roh Kudus.',
-      'Anak dari keluarga Kristen wajib dibaptis sebagai bagian persekutuan umat Allah.',
-      'Kelak saat dewasa, anak yang dibaptis wajib menyatakan pengakuan percaya secara pribadi (sidi).',
+      'Sakramen Baptis menggunakan air dengan cara dipercik dalam nama Bapa, Anak, dan Roh Kudus.',
+      'Baptisan anak memeteraikan janji keselamatan Allah dalam lingkungan keluarga Kristen.',
+      'Setelah dewasa, warga baptis anak wajib menyatakan pengakuan percaya pribadi (sidi).',
     ],
     actionSteps: [
-      'Pastikan orangtua memahami bahwa baptis anak bukan sekadar tradisi, melainkan komitmen mendidik anak dalam iman.',
-      'Dampingi keluarga lewat percakapan gerejawi yang hangat sebelum pelaksanaan baptisan.',
+      'Pastikan orangtua memahami bahwa baptis anak disertai komitmen mendidik iman anak hingga dewasa.',
     ],
   },
   {
     id: 'ppa-perjamuan-kudus',
     book: 'ppa',
+    domain: 'perjamuan',
     title: 'Dasar Ajaran Sakramen Perjamuan Kudus',
     reference: 'PPA GKJ 2019 Bab IV.6 (hal. 50–51)',
+    directStance:
+      'Pada prinsipnya, setiap orang yang sudah dibaptis—termasuk anak-anak keluarga Kristen yang sudah dibaptis—diperkenankan ikut Sakramen Perjamuan.',
     keywords: [
       'perjamuan',
       'kudus',
       'roti',
       'anggur',
       'sakramen',
-      'anak',
       'baptis',
       'peserta',
     ],
@@ -188,19 +222,96 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'peserta perjamuan',
     ],
     points: [
-      'Sakramen Perjamuan memakai unsur dasar roti dan anggur sebagai lambang tubuh dan darah Kristus serta perjamuan sorga.',
-      'Yang diperkenankan mengambil bagian ialah setiap orang yang sudah dibaptis dan dipersiapkan saksama.',
-      'Anak-anak keluarga Kristen yang sudah dibaptis pada masa kanak-kanak juga diperkenankan ikut Perjamuan.',
+      'Unsur dasar Perjamuan ialah roti dan anggur sebagai lambang tubuh dan darah Kristus serta perjamuan sorgawi.',
+      'Peserta harus dipersiapkan secara saksama sebelum mengambil bagian.',
+      'Sesuai PPA GKJ 2019 hal. 51, anak-anak baptis juga diperkenankan mengikuti Sakramen Perjamuan.',
     ],
     actionSteps: [
-      'Beri pembinaan atau perkunjungan bagi anak baptis dan orangtuanya sebelum mereka mengikuti Perjamuan Kudus.',
+      'Beri pembinaan atau perkunjungan bagi anak baptis dan orangtuanya sebelum mengikuti Perjamuan Kudus.',
+    ],
+  },
+  {
+    id: 'ppa-pernikahan-pemulihan',
+    book: 'ppa',
+    domain: 'nikah-cerai',
+    title: 'Kekudusan Pernikahan, Perceraian & Pemulihan Pastoral',
+    reference: 'PPA GKJ 2019 Bab VI.1 Hukum ke-7 (hal. 79–80), Bab III (hal. 31) & Bab IV.2 (hal. 37–39)',
+    directStance:
+      'Pada prinsipnya, GKJ menjunjung tinggi kekudusan dan kesetiaan pernikahan, namun tetap membuka ruang pertobatan, pemulihan, dan penggembalaan penuh kasih bagi warga yang bercerai atau berduka.',
+    keywords: [
+      'cerai',
+      'perceraian',
+      'janda',
+      'duda',
+      'pemulihan',
+      'pastoral',
+    ],
+    phrases: [
+      'cerai hidup',
+      'cerai mati',
+      'menikah lagi',
+      'nikah lagi',
+      'pernikahan ulang',
+      'nikah ulang',
+      'janda cerai',
+      'duda cerai',
+    ],
+    points: [
+      'Hukum ke-7 menegaskan kekudusan pernikahan sebagai persekutuan hidup yang setia antara suami dan istri.',
+      'Namun manusia hidup dalam keterbatasan dan kerapuhan; bila rumah tangga mengalami perceraian atau kematian pasangan, gereja tetap memelihara keselamatan warganya.',
+      'Gereja dipanggil memulihkan dan menggembalakan warga yang bertobat serta menata kembali masa depannya secara bertanggung jawab.',
+    ],
+    actionSteps: [
+      'Hindari sikap menghakimi dalam percakapan dengan warga janda/duda; hadirkan penggembalaan yang memulihkan.',
+      'Pastikan aspek aturan dan syarat pelaksanaan mengacu pada Pedoman Pernikahan Gerejawi GKJ.',
+    ],
+  },
+  {
+    id: 'ppa-agama-lain-kebebasan',
+    book: 'ppa',
+    domain: 'nikah-beda-agama',
+    title: 'Sikap terhadap Agama Lain & Kebebasan Tanpa Paksaan',
+    reference: 'PPA GKJ 2019 Bab V.6 (hal. 70–73) & Bab IV.2 (hal. 37–39)',
+    directStance:
+      'Pada prinsipnya, PPA GKJ tidak mengatur tata cara teknis pernikahan beda agama, tetapi menegaskan penghormatan terhadap kebebasan beragama tanpa paksaan.',
+    keywords: [
+      'agama',
+      'toleransi',
+      'dialog',
+      'kebebasan',
+      'keyakinan',
+      'paksaan',
+      'islam',
+      'muslim',
+      'hindu',
+      'buddha',
+    ],
+    phrases: [
+      'beda agama',
+      'pernikahan beda agama',
+      'nikah beda agama',
+      'agama lain',
+      'hubungan antaragama',
+      'kebebasan beragama',
+      'tanpa paksaan',
+    ],
+    points: [
+      'Keselamatan dalam arti pemulihan hubungan dengan Allah hanya di dalam Yesus Kristus, tanpa menyamakan semua agama.',
+      'GKJ menghormati sepenuhnya hak hidup, ibadah, dan keyakinan agama lain serta menolak segala pemaksaan pindah agama.',
+      'Gereja tetap memelihara iman warga dan keluarganya melalui pendampingan pastoral yang hangat.',
+    ],
+    actionSteps: [
+      'Layani warga dan calon pasangannya secara terbuka tanpa memaksa calon pasangan berpindah agama.',
     ],
   },
   {
     id: 'ppa-etika-alam-budaya-iptek',
     book: 'ppa',
+    domain: 'etika-alam',
     title: 'Etika Syukur, Kelestarian Alam, Budaya & IPTEK',
     reference: 'PPA GKJ 2019 Bab V.1–4 (hal. 52–63)',
+    directStance:
+      'Pada prinsipnya, orang percaya berbuat baik dan merawat alam sebagai ucapan syukur karena sudah diselamatkan, serta bersikap terbuka namun kritis terhadap budaya dan IPTEK.',
     keywords: [
       'etika',
       'moral',
@@ -223,20 +334,23 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'ilmu pengetahuan',
     ],
     points: [
-      'Orang percaya hidup beretika sebagai ucapan syukur karena SUDAH diselamatkan, bukan untuk membeli keselamatan.',
-      'Manusia adalah mandataris Allah untuk mengolah sekaligus menjaga kelestarian alam bagi generasi mendatang.',
-      'Terhadap budaya: menghargai, bersikap kritis, dan memperbaiki unsur yang bertentangan dengan kasih.',
-      'Iman dan akal budi saling menopang; menerima sekularisasi ilmu namun mewaspadai sekularisme (menolak Allah).',
+      'Hidup beretika adalah ungkapan syukur ("sih rahmat tumumpang ing sih rahmat"), bukan syarat keselamatan.',
+      'Manusia menjadi mandataris Allah untuk mengolah sekaligus menjaga kelestarian alam bagi generasi mendatang.',
+      'Terhadap budaya: menghargai, bersikap kritis, dan ikut memperbaiki unsur yang cedera.',
+      'Iman dan akal budi saling menopang; mewaspadai sekularisme yang menolak Allah.',
     ],
     actionSteps: [
-      'Dorong jemaat merawat lingkungan dan bersikap arif serta kritis terhadap adat maupun teknologi.',
+      'Dorong jemaat merawat lingkungan dan bersikap arif terhadap tradisi budaya maupun teknologi.',
     ],
   },
   {
     id: 'ppa-negara-politik',
     book: 'ppa',
+    domain: 'negara-politik',
     title: 'Kehidupan Bernegara & Sikap terhadap Politik',
     reference: 'PPA GKJ 2019 Bab V.5 (hal. 63–69)',
+    directStance:
+      'Pada prinsipnya, warga GKJ menghormati pemerintah namun tetap kritis demi keadilan dan HAM, sedangkan gereja secara kelembagaan tidak boleh berolah politik praktis.',
     keywords: [
       'negara',
       'pemerintah',
@@ -247,68 +361,33 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'pancasila',
       'profetis',
       'sekuler',
+      'kekuasaan',
     ],
     phrases: [
       'sikap terhadap negara',
       'politik praktis',
       'gereja dan politik',
       'kekuasaan negara',
+      'negara sekuler',
     ],
     points: [
-      'Kekuasaan negara berasal dari rakyat dan kesempatan dari Allah (Providentia Dei) untuk menegakkan hukum & kesejahteraan.',
-      'Warga menghormati pemerintah, namun terbuka bersikap kritis/melawan bila pemerintah melanggar HAM atau tidak adil.',
-      'Gereja secara kelembagaan TIDAK berolah politik praktis, melainkan menggembalakan warga dan bersuara profetis.',
-      'GKJ mendukung asas negara sekuler (tidak ada agama negara; negara menjamin kebebasan beragama warganya).',
+      'Kekuasaan negara berasal dari rakyat dan kesempatan dari Allah (Providentia Dei) untuk menegakkan hukum dan kesejahteraan.',
+      'Warga tunduk pada pemerintah, namun dapat bersikap kritis bila pemerintah melanggar HAM atau berlaku tidak adil.',
+      'Gereja menggembalakan warga yang berpolitik praktis dan bila perlu menyuarakan pernyataan profetis.',
+      'GKJ mendukung asas negara sekuler (tidak ada agama negara; negara menjamin kebebasan beragama).',
     ],
     actionSteps: [
-      'Jaga mimbar dan lembaga gereja tetap netral dari politik praktis sambil tetap menggembalakan warga yang terjun di politik.',
-    ],
-  },
-  {
-    id: 'ppa-agama-lain-kebebasan',
-    book: 'ppa',
-    title: 'Sikap terhadap Agama Lain & Kebebasan Beragama',
-    reference: 'PPA GKJ 2019 Bab V.6 (hal. 70–73) & Bab IV.2 (hal. 37–39)',
-    keywords: [
-      'agama',
-      'beda',
-      'toleransi',
-      'dialog',
-      'kebebasan',
-      'keyakinan',
-      'pindah',
-      'paksaan',
-      'kristen',
-      'muslim',
-      'islam',
-      'hindu',
-      'buddha',
-    ],
-    phrases: [
-      'beda agama',
-      'pernikahan beda agama',
-      'nikah beda agama',
-      'agama lain',
-      'hubungan antaragama',
-      'kebebasan beragama',
-      'tanpa paksaan',
-    ],
-    points: [
-      'PPA GKJ 2019 tidak mengatur tata cara pernikahan beda agama secara teknis, namun menetapkan dasar sikap iman terhadap pemeluk agama lain.',
-      'Keselamatan dalam arti pemulihan relasi dengan Allah hanya lewat Yesus Kristus, tanpa menyamakan semua agama.',
-      'GKJ menghormati sepenuhnya hak hidup, ibadah, dan keyakinan agama lain serta menolak segala bentuk pemaksaan agama.',
-      'Gereja dipanggil memelihara iman warga dan keluarganya lewat pendampingan pastoral yang penuh kasih.',
-    ],
-    actionSteps: [
-      'Layani warga dan calon pasangannya dengan hangat tanpa memaksa calon pasangan berpindah agama.',
-      'Rujuk aturan pelaksanaan resminya pada Pedoman Pernikahan Gerejawi (Bagian II.E) di bawah ini.',
+      'Jaga mimbar dan lembaga gereja tetap netral dari politik praktis selama masa pemilu/pilkada.',
     ],
   },
   {
     id: 'ppa-warisan-rohani',
     book: 'ppa',
+    domain: 'warisan-rohani',
     title: 'Sepuluh Hukum Tuhan, Hukum Kasih, Pengakuan Iman & Doa',
     reference: 'PPA GKJ 2019 Bab VI (hal. 74–90)',
+    directStance:
+      'Pada prinsipnya, Sepuluh Hukum Tuhan, Hukum Kasih, Pengakuan Iman Rasuli, dan Doa Bapa Kami adalah warisan rohani yang memandu ibadah dan kesetiaan iman warga GKJ.',
     keywords: [
       'sepuluh',
       'hukum',
@@ -333,13 +412,13 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'warisan rohani',
     ],
     points: [
-      'Sepuluh Hukum Tuhan berdasar anugerah pembebasan Allah: Hukum 1–4 menata relasi dengan Allah (Hari Minggu sebagai Sabat Kristen) dan Hukum 5–10 dengan sesama.',
-      'Hukum Kasih (mengasihi Allah dan sesama) merupakan intisari seluruh hukum Taurat dan kitab para nabi.',
-      'Pengakuan Iman Rasuli (12 butir) tetap dipegang bersama PPA GKJ dan diucapkan dalam ibadah.',
-      'Doa dipanjatkan dalam nama Yesus Kristus sebagai syafaat (bukan mantra magis), meneladani Doa Bapa Kami.',
+      'Sepuluh Hukum Tuhan berakar pada pembebasan Allah: Hukum 1–4 mengatur kasih kepada Allah (Hari Minggu sebagai Sabat Kristen) dan Hukum 5–10 kepada sesama.',
+      'Hukum Kasih (mengasihi Allah dan sesama) adalah intisari seluruh Taurat dan kitab para nabi.',
+      'Pengakuan Iman Rasuli (12 butir) tetap dipegang dan diucapkan bersama dalam ibadah.',
+      'Doa dipanjatkan dalam nama Yesus sebagai syafaat (bukan mantra magis), ditutup kata "amin" (pasti, sungguh, benar).',
     ],
     actionSteps: [
-      'Ajak warga memaknai doa dan pengakuan iman dalam liturgi bukan sebagai hapalan magis, melainkan percakapan iman.',
+      'Bimbing warga memaknai doa dan pengakuan iman dalam liturgi sebagai percakapan iman yang hidup.',
     ],
   },
 
@@ -347,8 +426,11 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
   {
     id: 'tgtl-pastoral-keberatan',
     book: 'tgtl',
+    domain: 'majelis-sidang',
     title: 'Pastoral Transformatif, Sistem Gereja & Keberatan Sah',
     reference: 'Tata Gereja hal. 3–6 · Tata Laksana Bab I Pasal 1–5 (hal. 33–39)',
+    directStance:
+      'Secara ketentuan, keberatan warga baru dianggap SAH apabila diajukan tertulis (nama, tanda tangan, alamat jelas) dan terbukti benar setelah diteliti Majelis.',
     keywords: [
       'pastoral',
       'transformatif',
@@ -370,21 +452,24 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'logo gkj',
     ],
     points: [
-      'TGTL 2015 berwatak Pastoral Transformatif (menggembalakan secara setara demi pemulihan), bukan hukum legalistik.',
-      'GKJ menganut sistem Presbiterial Sinodal: gereja setempat mandiri dipimpin Majelis dan terikat di Klasis & Sinode.',
-      'Keberatan dianggap SAH bila memenuhi 2 syarat: (a) tertulis lengkap dengan nama, tanda tangan, dan alamat jelas; (b) terbukti benar setelah diteliti Majelis.',
-      'Pesan anonim atau tanpa bukti belum memenuhi syarat keberatan yang sah, namun tetap dapat disikapi secara bijaksana.',
+      'TGTL 2015 memakai pendekatan Pastoral Transformatif (penggembalaan setara untuk pemulihan), bukan hukum legalistik.',
+      'GKJ menganut sistem Presbiterial Sinodal (jemaat mandiri di bawah Majelis, terikat di Klasis & Sinode).',
+      'Pesan anonim atau rumor belum memenuhi syarat keberatan sah, namun tetap dapat ditanggapi secara bijak.',
+      'Jika keberatan sah terbukti benar, Majelis wajib memperbaiki keputusan atau membatalkan rencana peneguhan.',
     ],
     actionSteps: [
-      'Jika ada warga menyampaikan keberatan, undang secara pastoral dan minta kelengkapan tertulis sebelum mengambil keputusan.',
-      'Teliti kebenaran fakta dalam Persidangan Majelis sebelum peneguhan atau pengesahan keputusan.',
+      'Undang warga yang menyampaikan keberatan agar melengkapi surat tertulis dengan identitas dan bukti jelas.',
+      'Lakukan penelitian fakta secara adil dalam Persidangan Majelis Gereja.',
     ],
   },
   {
     id: 'tgtl-keanggotaan-attestasi',
     book: 'tgtl',
+    domain: 'attestasi',
     title: 'Keanggotaan & Perpindahan Warga (Attestasi)',
     reference: 'TL Bab II Pasal 6 (hal. 40–41) · Pedoman I (hal. 113)',
+    directStance:
+      'Secara ketentuan, warga yang pindah tetap dapat diterima baik dengan surat attestasi maupun tanpa surat attestasi melalui pernyataan pribadi dan percakapan gerejawi.',
     keywords: [
       'anggota',
       'keanggotaan',
@@ -406,21 +491,24 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'buku induk',
     ],
     points: [
-      'Warga dicatat di Buku Induk sebagai Warga Anak (baptis anak) dan Warga Dewasa (sudah sidi/baptis dewasa); lainnya dicatat sebagai Simpatisan.',
-      'Masuk DENGAN attestasi: percakapan gerejawi oleh Majelis -> catat di Buku Induk -> wartakan di ibadah Minggu.',
-      'Masuk TANPA attestasi: warga membuat surat pernyataan tertulis pribadi (tembusan ke gereja asal) + fotokopi surat baptis/sidi -> percakapan gerejawi -> wartakan di ibadah Minggu.',
-      'Pindah keluar: percakapan gerejawi -> terbitkan surat pindah (attestasi) -> wartakan di ibadah Minggu.',
+      'Masuk DENGAN attestasi: percakapan gerejawi -> catat di Buku Induk -> wartakan di ibadah Minggu.',
+      'Masuk TANPA attestasi: surat permohonan tertulis pribadi (tembusan gereja asal) + fotokopi surat baptis/sidi -> percakapan gerejawi -> wartakan di ibadah Minggu.',
+      'Pindah keluar: percakapan gerejawi -> diterbitkan surat attestasi -> wartakan di ibadah Minggu.',
+      'Warga tercatat sebagai Warga Anak (baptis anak), Warga Dewasa (sudah sidi/baptis dewasa), atau Simpatisan.',
     ],
     actionSteps: [
-      'Pastikan tidak pernah membaptis ulang warga pindahan dari gereja lain.',
-      'Lakukan percakapan gerejawi yang ramah sebelum mewartakan penerimaan atau kepindahan warga.',
+      'Jangan membaptis ulang warga pindahan dari gereja lain karena baptisan hanya sekali seumur hidup.',
+      'Adakan percakapan gerejawi yang hangat sebelum mewartakan penerimaan warga baru.',
     ],
   },
   {
     id: 'tgtl-ibadah-katekisasi-perkunjungan',
     book: 'tgtl',
+    domain: 'ibadah-katekisasi',
     title: 'Tugas Panggilan, Ibadah (RCL), Katekisasi & Perkunjungan',
     reference: 'TL Bab III Pasal 7–8 (hal. 42–55) · Pedoman II.A–B, II.F (hal. 114–119, 130)',
+    directStance:
+      'Secara ketentuan, pemeliharaan warga mencakup strategi kewilayahan, keluarga, dan kategorial (termasuk adiyuswa), dengan katekisasi minimal usia 15 tahun dan kewajiban menjaga rahasia perkunjungan.',
     keywords: [
       'kategorial',
       'adiyuswa',
@@ -441,20 +529,22 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'pola ibadah',
     ],
     points: [
-      'Pemeliharaan keselamatan dijalankan melalui strategi kewilayahan, keluarga, dan kategorial (termasuk warga adiyuswa/lansia).',
       'Ibadah mengikuti 4 pola pokok liturgi GKJ dengan leksionari The Revised Common Lectionary (RCL).',
       'Katekisasi memakai bahan Alkitab & PPA GKJ dengan batas usia minimal peserta 15 tahun.',
-      'Dalam perkunjungan, pejabat gerejawi wajib menjaga kerahasiaan persoalan pribadi warga.',
+      'Dalam perkunjungan, pejabat gerejawi wajib menjaga kerahasiaan hal-hal pribadi warga.',
     ],
     actionSteps: [
-      'Ingatkan tim perkunjungan Majelis agar tidak menceritakan masalah pribadi warga di luar forum penggembalaan resmi.',
+      'Ingatkan tim perkunjungan Majelis untuk menjaga kerahasiaan kondisi pribadi warga yang ditemui.',
     ],
   },
   {
     id: 'tgtl-penatua-diaken-jabatan',
     book: 'tgtl',
+    domain: 'majelis-kepemimpinan',
     title: 'Syarat, Pemilihan & Masa Jabatan Penatua dan Diaken',
     reference: 'TL Bab IV Pasal 9–10.1 & 10.3 (hal. 56–66)',
+    directStance:
+      'Secara ketentuan, Penatua menata kehidupan & penggembalaan, Diaken melaksanakan pelayanan kasih, dengan masa jabatan 3 tahun per periode (maksimal 2 periode berturut-turut, lalu jeda minimal 1 tahun).',
     keywords: [
       'penatua',
       'diaken',
@@ -471,6 +561,7 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
     ],
     phrases: [
       'masa jabatan',
+      'masa jabatan majelis',
       'tugas penatua',
       'tugas diaken',
       'syarat penatua',
@@ -478,21 +569,24 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'jeda 1 tahun',
     ],
     points: [
-      'Penatua & Diaken menjabat 3 tahun per periode, maksimal 2 periode berturut-turut, dan boleh dipilih kembali setelah jeda minimal 1 tahun.',
-      'Syarat utama: warga dewasa GKJ setempat, tidak dalam penggembalaan khusus, taat Alkitab/PPA/TGTL, keluarga bukan batu sandungan, mampu pegang rahasia jabatan.',
-      'Penatua bertalenta pengorganisasian & penggembalaan; Diaken bertalenta pelayanan kasih (diakonia).',
-      'Tiap tahap penjaringan, penetapan calon, hingga rencana peneguhan diwartakan 2 Minggu berturut-turut.',
+      'Penatua berfokus pada penataan kehidupan & penggembalaan; Diaken berfokus pada pelayanan kasih (diakonia).',
+      'Syarat calon: warga dewasa GKJ setempat, tidak dalam penggembalaan khusus, taat Alkitab/PPA/TGTL, dan mampu pegang rahasia jabatan.',
+      'Tahap penjaringan, penetapan calon, hingga rencana peneguhan masing-masing diwartakan 2 Minggu berturut-turut.',
+      'Pejabat aktif dapat meletakkan jabatan sebelum waktunya jika pindah, sengaja tak aktif >= 6 bulan, sakit permanen, atau dalam penggembalaan khusus.',
     ],
     actionSteps: [
-      'Cek masa bakti anggota Majelis yang berjalan agar proses jeda 1 tahun dan penjaringan disiapkan lebih awal.',
-      'Pastikan rencana peneguhan calon terpilih diwartakan 2 Minggu berturut-turut untuk memberi ruang keberatan sah.',
+      'Periksa masa bakti Majelis yang berjalan agar masa jeda 1 tahun dan penjaringan calon disiapkan tepat waktu.',
+      'Pastikan pewartaan rencana peneguhan berjalan penuh 2 Minggu berturut-turut.',
     ],
   },
   {
     id: 'tgtl-pendeta-emeritus-konsulen',
     book: 'tgtl',
+    domain: 'majelis-kepemimpinan',
     title: 'Pendeta, Pendeta Emeritus, Konsulen & PPK/TPK',
     reference: 'TL Bab IV Pasal 10.2 & Pasal 12–16 (hal. 61–63, 69–74)',
+    directStance:
+      'Secara ketentuan, Pendeta menjabat seumur hidup dan memasuki masa Emeritus pada usia 60 tahun (tetap menjalankan fungsi kependetaan tanpa masuk struktur Majelis).',
     keywords: [
       'pendeta',
       'emeritus',
@@ -511,19 +605,22 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'peletakan jabatan pendeta',
     ],
     points: [
-      'Pendeta (S1 Teologi dukungan Sinode) melalui ujian, vikariat, & penahbisan; masa pelayanannya berlaku seumur hidup kecuali meletakkan jabatan.',
-      'Pendeta memasuki Emeritus pada usia 60 tahun (persiapan dimulai usia 55 tahun); tetap berfungsi kependetaan & memberi nasihat, tetapi tidak masuk struktur Majelis.',
-      'Pendeta Konsulen diperbantukan untuk GKJ yang belum punya pendeta/berhalangan (min. 3 tahun melayani di klasis tsb, bukan PPK/Emeritus; masa bakti 1 daur Klasis, maks diangkat lagi 3 kali).',
+      'Calon Pendeta (S1 Teologi dukungan Sinode) melalui ujian, vikariat, dan penahbisan.',
+      'Persiapan emeritasi dimulai 5 tahun sebelumnya (usia 55 tahun); Pendeta Emeritus berhak memberi nasihat kepada Majelis.',
+      'Pendeta Konsulen diperbantukan ke GKJ yang belum punya pendeta/berhalangan (min. 3 tahun melayani di klasis tsb, maks diangkat lagi 3 kali).',
     ],
     actionSteps: [
-      'Mulai percakapan persiapan emeritasi 5 tahun sebelum usia 60 tahun atau koordinasikan dengan Bapelklas bila membutuhkan Pendeta Konsulen.',
+      'Koordinasikan dengan Bapelklas lebih awal bila jemaat membutuhkan Pendeta Konsulen atau persiapan emeritasi.',
     ],
   },
   {
     id: 'tgtl-persidangan-pmg-kuorum',
     book: 'tgtl',
+    domain: 'majelis-sidang',
     title: 'Persidangan Majelis Gereja (PMG) & Kuorum',
     reference: 'TL Bab IV Pasal 11 (hal. 66–69)',
+    directStance:
+      'Secara ketentuan, PMG Rutin dilaksanakan minimal 1 kali sebulan dan sah memenuhi kuorum bila dihadiri sekurang-kurangnya 2/3 anggota Majelis (sakit/izin resmi dihitung hadir).',
     keywords: [
       'persidangan',
       'sidang',
@@ -544,20 +641,23 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'akta sidang',
     ],
     points: [
-      'PMG Rutin diadakan minimal 1 kali sebulan (tertutup); PMG Istimewa minimal 1 kali setahun untuk evaluasi & anggaran/program.',
-      'Kuorum PMG sah bila dihadiri sekurang-kurangnya 2/3 anggota Majelis; anggota yang sakit atau izin resmi diperhitungkan hadir.',
-      'Keputusan diupayakan musyawarah mufakat dan dicatat dalam Akta Sidang Majelis Gereja.',
-      'Untuk urusan hukum keluar, Majelis diwakili oleh Ketua dan Sekretaris Majelis.',
+      'PMG Rutin bersifat tertutup (kecuali mengundang penasihat), sedangkan PMG Istimewa minimal 1 kali setahun untuk evaluasi & anggaran.',
+      'Anggota yang tidak hadir karena sakit atau izin resmi tetap diperhitungkan hadir dalam kuorum 2/3.',
+      'Keputusan diambil dengan musyawarah mufakat dan dicatat dalam Akta Sidang Majelis Gereja.',
+      'Dalam urusan hukum keluar, Majelis diwakili oleh Ketua dan Sekretaris Majelis.',
     ],
     actionSteps: [
-      'Catat keterangan sakit atau izin resmi anggota Majelis di daftar hadir agar penghitungan kuorum 2/3 sah secara organisasi.',
+      'Catat izin resmi dan keterangan sakit pada daftar hadir rapat agar keabsahan kuorum 2/3 terdokumentasi rapi.',
     ],
   },
   {
     id: 'tgtl-baptis-anak',
     book: 'tgtl',
+    domain: 'baptis-anak',
     title: 'Syarat & Prosedur Baptis Anak',
     reference: 'Pedoman-pedoman GKJ Bagian II.C (hal. 120–122)',
+    directStance:
+      'Dapat dilayankan dengan syarat: kedua atau minimal salah satu orangtua/wali adalah warga dewasa GKJ setempat dan tidak sedang dalam penggembalaan khusus.',
     keywords: [
       'baptis',
       'baptisan',
@@ -576,21 +676,23 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'prosedur baptis anak',
     ],
     points: [
-      'Minimal salah satu orangtua/wali adalah warga dewasa GKJ setempat dan tidak sedang dalam penggembalaan khusus.',
-      'Jika salah satu orangtua/wali bukan warga dewasa GKJ, yang bersangkutan wajib membuat surat persetujuan tertulis sesuai formulasi Majelis.',
-      'Prosedur: permohonan tertulis -> percakapan gerejawi orangtua -> pewartaan Minggu -> jika tak ada keberatan sah, dilayani dengan percikan air.',
-      'Setelah dibaptis, diterbitkan Surat Tanda Baptis Anak dan dicatat dalam Buku Induk Warga Gereja.',
+      'Jika salah satu orangtua/wali bukan warga dewasa GKJ, wajib membuat surat persetujuan tertulis sesuai formulasi Majelis.',
+      'Prosedur: permohonan tertulis -> percakapan gerejawi -> pewartaan ibadah Minggu -> jika tak ada keberatan sah, dilayankan dengan percikan air.',
+      'Anak yang dibaptis dicatat dalam Buku Induk dan menerima Surat Tanda Baptis Anak.',
     ],
     actionSteps: [
-      'Periksa status keanggotaan orangtua/wali dan siapkan formulir persetujuan tertulis jika salah satu belum warga dewasa GKJ.',
-      'Jadwalkan percakapan gerejawi bersama orangtua sebelum mewartakannya di ibadah Minggu.',
+      'Cek status keanggotaan orangtua dan siapkan surat persetujuan tertulis bila salah satu pihak belum warga dewasa GKJ.',
+      'Jadwalkan percakapan gerejawi bersama orangtua sebelum pewartaan di ibadah Minggu.',
     ],
   },
   {
     id: 'tgtl-baptis-dewasa-sidi',
     book: 'tgtl',
+    domain: 'baptis-dewasa-sidi',
     title: 'Syarat & Prosedur Baptis Dewasa dan Sidi',
     reference: 'Pedoman-pedoman GKJ Bagian II.C–D (hal. 123–127)',
+    directStance:
+      'Dapat dilayankan dengan syarat: calon berusia minimal 16 tahun, telah menyelesaikan katekisasi, lulus pendadaran Majelis, dan diwartakan dalam ibadah Minggu.',
     keywords: [
       'baptis',
       'dewasa',
@@ -599,7 +701,6 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'pendadaran',
       'usia',
       'lansia',
-      'ulang',
     ],
     phrases: [
       'baptis dewasa',
@@ -608,26 +709,27 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'baptis ulang',
     ],
     points: [
-      'Baptis dilayankan 1 kali seumur hidup (warga pindahan yang sudah dibaptis sah tidak dibaptis ulang).',
-      'Syarat Baptis Dewasa maupun Sidi: berusia minimal 16 tahun (katekisasi mulai 15 tahun) dan selesai katekisasi.',
-      'Alur: permohonan tertulis -> pendadaran oleh Majelis -> pewartaan Minggu -> peneguhan/baptisan dalam ibadah.',
-      'Dalam keadaan khusus (lansia/sakit berat), baptisan dapat dilayankan di luar hari Minggu dan di luar gedung gereja.',
+      'Baptis hanya dilayankan 1 kali seumur hidup (tidak ada baptis ulang bagi warga pindahan).',
+      'Katekisasi dapat diikuti mulai usia 15 tahun, lalu baptis dewasa/sidi pada usia minimal 16 tahun.',
+      'Dalam kondisi khusus (lansia/sakit berat), pelayanan dapat dilakukan di luar hari Minggu dan di luar gedung gereja.',
     ],
     actionSteps: [
-      'Lakukan pendadaran dengan suasana pastoral (memastikan pemahaman iman & motivasi), bukan seperti ujian sekolah yang menegangkan.',
+      'Adakan pendadaran dengan suasana pastoral untuk menggali kesiapan iman dan kesungguhan calon.',
     ],
   },
   {
     id: 'tgtl-perjamuan-kudus',
     book: 'tgtl',
+    domain: 'perjamuan',
     title: 'Aturan Pelaksanaan Sakramen Perjamuan Kudus',
     reference: 'Pedoman-pedoman GKJ Bagian II.C (hal. 124–125)',
+    directStance:
+      'Secara ketentuan, setiap orang yang sudah dibaptis dapat ikut Sakramen Perjamuan (lazim 6 kali setahun), dan roti/anggur dapat disesuaikan bila ada kendala kesehatan.',
     keywords: [
       'perjamuan',
       'kudus',
       'roti',
       'anggur',
-      'anak',
       'baptis',
       'frekuensi',
       'paskah',
@@ -638,19 +740,22 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'anak ikut perjamuan',
     ],
     points: [
-      'Penerima Perjamuan adalah setiap orang yang sudah dibaptis; lazim dilayankan 6 kali setahun atau sesuai kebijakan Majelis.',
-      'Roti dan anggur dapat diganti makanan/minuman lokal lain bila ada peserta yang berhalangan mengonsumsi karena kesehatan/konteks.',
-      'Gereja yang melibatkan anak-anak baptis dalam Perjamuan melakukan persiapan lewat perkunjungan keluarga atau Sekolah Minggu.',
+      'Frekuensi pelaksanaan diserahkan kepada kebijakan Majelis (lazim 4 kali rutin dan 2 kali istimewa).',
+      'Roti dan anggur dapat diganti makanan/minuman lain bila peserta memiliki kendala kesehatan atau konteks tertentu.',
+      'Anak-anak baptis yang ikut serta dipersiapkan melalui perkunjungan keluarga atau pembinaan Sekolah Minggu.',
     ],
     actionSteps: [
-      'Siapkan pelayanan Perjamuan di rumah bagi warga adiyuswa atau yang sakit agar tetap merasakan persekutuan tubuh Kristus.',
+      'Jadwalkan pelayanan Perjamuan di rumah bagi warga adiyuswa atau warga yang sakit berkepanjangan.',
     ],
   },
   {
     id: 'tgtl-nikah-umum-beda-gereja',
     book: 'tgtl',
+    domain: 'nikah-beda-gereja',
     title: 'Prosedur Pernikahan Gerejawi & Nikah Beda Gereja',
     reference: 'Pedoman-pedoman GKJ Bagian II.E (hal. 127–130)',
+    directStance:
+      'Dapat dilayani di GKJ (atau secara oikumenis) dengan syarat: calon dari gereja lain wajib membawa surat penyerahan pernikahan dari gereja asalnya.',
     keywords: [
       'nikah',
       'pernikahan',
@@ -665,32 +770,30 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'pranikah',
       'bulan',
       'pewartaan',
-      'janda',
-      'duda',
-      'cerai',
     ],
     phrases: [
       'nikah beda gereja',
       'pernikahan beda gereja',
       'prosedur nikah',
       'surat penyerahan',
-      'janda duda cerai',
     ],
     points: [
-      'Permohonan pernikahan diajukan minimal 3 bulan sebelumnya; calon berstatus warga dewasa, ikut katekisasi pranikah, lengkapi pencatatan sipil, dan diwartakan 2 minggu berturut-turut.',
-      'Bila salah satu calon berasal dari gereja lain (beda gereja/denominasi): wajib membawa surat penyerahan pernikahan dari gereja asal.',
-      'Pernikahan beda gereja juga dapat dilaksanakan secara oikumenis bersama gereja lain (termasuk Gereja Katolik) sesuai kesepakatan kedua Majelis.',
-      'Janda/duda karena perceraian dapat dilayani sesuai pertimbangan pastoral dan ketentuan pedoman.',
+      'Permohonan tertulis diajukan minimal 3 bulan sebelum hari pernikahan kepada Majelis Gereja.',
+      'Calon berstatus warga dewasa, mengikuti katekisasi pranikah, melengkapi administrasi negara (pencatatan sipil), dan diwartakan 2 minggu berturut-turut.',
+      'Pernikahan beda gereja dapat pula dilaksanakan secara oikumenis bersama gereja lain (termasuk Gereja Katolik) sesuai kesepakatan kedua Majelis.',
     ],
     actionSteps: [
-      'Pastikan surat penyerahan dari gereja asal serta berkas pencatatan sipil sudah lengkap sebelum pewartaan Minggu dimulai.',
+      'Pastikan surat penyerahan dari gereja asal dan berkas pencatatan sipil lengkap sebelum pewartaan Minggu dimulai.',
     ],
   },
   {
     id: 'tgtl-nikah-beda-agama-non-warga',
     book: 'tgtl',
+    domain: 'nikah-beda-agama',
     title: 'Pemberkatan Pernikahan Beda Agama / dengan Non-Warga Gereja',
     reference: 'Pedoman-pedoman GKJ Bagian II.E (hal. 127–130)',
+    directStance:
+      'Dapat diteguhkan dan diberkati di GKJ dengan syarat: minimal salah satu calon adalah warga dewasa GKJ dan calon yang bukan warga gereja wajib menandatangani surat pernyataan tertulis 3 butir.',
     keywords: [
       'nikah',
       'pernikahan',
@@ -719,20 +822,66 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'pernyataan tertulis',
     ],
     points: [
-      'BISA dilayani (diteguhkan & diberkati di GKJ), asalkan salah satu calon mempelai adalah warga dewasa GKJ tanpa memaksa pasangannya berpindah agama.',
-      'Calon mempelai yang bukan warga gereja wajib membuat surat pernyataan tertulis berisi 3 hal: (1) setuju diteguhkan & diberkati di GKJ, (2) memberi kebebasan pasangannya tetap hidup & beribadah di GKJ, serta (3) memberi kebebasan anak-anak kelak bila ingin bergereja di GKJ.',
-      'Tetap wajib mengikuti prosedur umum: pengajuan minimal 3 bulan sebelumnya, pendampingan/katekisasi pranikah, kelengkapan syarat negara (pencatatan sipil), dan pewartaan 2 minggu berturut-turut.',
+      'Calon pasangan bukan warga gereja tidak dipaksa berpindah agama, melainkan wajib menandatangani pernyataan tertulis bahwa ia: (1) setuju diteguhkan & diberkati di GKJ, (2) memberi kebebasan pasangannya tetap hidup & beribadah di GKJ, serta (3) memberi kebebasan anak-anak kelak bila ingin bergereja di GKJ.',
+      'Permohonan tetap diajukan minimal 3 bulan sebelumnya dan disertai pendampingan/katekisasi pranikah.',
+      'Kelengkapan syarat hukum negara (pencatatan sipil) dipenuhi dan rencana pernikahan diwartakan 2 minggu berturut-turut di ibadah Minggu.',
     ],
     actionSteps: [
-      'Adakan percakapan pastoral yang hangat bersama kedua calon untuk menjelaskan makna berkat pernikahan dan memastikan 3 butir pernyataan tertulis dipahami tanpa paksaan.',
-      'Pastikan status keanggotaan warga GKJ (sudah sidi/dewasa) dan keabsahan administrasi pencatatan sipil sebelum diwartakan 2 minggu berturut-turut.',
+      'Adakan percakapan pastoral hangat bersama kedua calon agar 3 butir pernyataan tertulis dipahami dengan tulus tanpa paksaan.',
+      'Pastikan status warga dewasa pasangan GKJ dan keabsahan pencatatan sipil sebelum pewartaan Minggu.',
+    ],
+  },
+  {
+    id: 'tgtl-nikah-cerai-menikah-lagi',
+    book: 'tgtl',
+    domain: 'nikah-cerai',
+    title: 'Pernikahan Ulang / Menikah Lagi bagi Janda & Duda (Cerai Hidup / Cerai Mati)',
+    reference: 'Pedoman-pedoman GKJ Bagian II.E (hal. 127–130) & Tata Gereja Mukadimah (hal. 3–5)',
+    directStance:
+      'Dapat dipertimbangkan dan dilayani dengan syarat: GKJ melayani peneguhan pernikahan bagi janda/duda—baik karena cerai mati maupun cerai hidup—melalui pertimbangan pastoral dan ketentuan pedoman.',
+    keywords: [
+      'cerai',
+      'perceraian',
+      'janda',
+      'duda',
+      'menikah',
+      'nikah',
+      'pernikahan',
+      'pemberkatan',
+      'peneguhan',
+      'akta',
+      'sipil',
+      'pranikah',
+    ],
+    phrases: [
+      'cerai hidup',
+      'cerai mati',
+      'menikah lagi',
+      'nikah lagi',
+      'pernikahan ulang',
+      'nikah ulang',
+      'janda cerai',
+      'duda cerai',
+      'pernah bercerai',
+    ],
+    points: [
+      'Pedoman Pernikahan Gerejawi GKJ (Bagian II.E) secara terbuka menyatakan bahwa janda dan duda karena perceraian dapat dilayani pernikahan gerejawinya sesuai ketentuan pedoman.',
+      'Majelis mendalami latar belakang perceraian atau kematian pasangan secara pastoral transformatif (tidak langsung menghakimi, tetapi memperhatikan pemulihan dan tanggung jawab keluarga sebelumnya).',
+      'Syarat umum tetap berlaku: minimal salah satu warga dewasa GKJ, dokumen hukum negara sah (akta cerai/akta kematian & pencatatan sipil), permohonan min. 3 bulan sebelumnya, katekisasi pranikah, dan pewartaan 2 minggu berturut-turut.',
+    ],
+    actionSteps: [
+      'Lakukan percakapan gerejawi yang mendalam dan penuh kasih untuk mendengarkan perjalanan hidup calon serta memastikan tidak ada persoalan tanggung jawab anak/keluarga terdahulu yang terabaikan.',
+      'Periksa keabsahan dokumen hukum (akta cerai resmi negara atau surat kematian) sebelum memutuskan pewartaan dalam Persidangan Majelis.',
     ],
   },
   {
     id: 'tgtl-pepanthan-klasis-sinode',
     book: 'tgtl',
+    domain: 'pepanthan-klasis',
     title: 'Pembiakan Pepanthan, Klasis & Sinode GKJ',
     reference: 'TL Pasal 3, Pasal 17–18 (hal. 75–97) · Pedoman III–V (hal. 131–147)',
+    directStance:
+      'Dapat dibiakkan menjadi GKJ dewasa dengan syarat: memenuhi 7 kriteria kemandirian (min. 150 jiwa atau 50 KK, 7 calon pejabat, 40% APBG untuk BHP Pendeta, tempat ibadah) serta latihan mandiri minimal 2 tahun.',
     keywords: [
       'pepanthan',
       'pembiakan',
@@ -753,25 +902,29 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
     phrases: [
       'pembiakan pepanthan',
       'syarat pembiakan',
+      'syarat pembiakan pepanthan',
       'pendewasaan pepanthan',
       'sidang klasis',
       'sidang sinode',
       'visitasi klasis',
     ],
     points: [
-      'Syarat pembiakan Pepanthan jadi GKJ dewasa: motivasi sehat Kristiani, min. 150 jiwa atau 50 KK, min. 7 calon pejabat gerejawi, min. 40% APBG/tahun cukup untuk BHP Pendeta, dan punya tempat ibadah.',
-      'Prosedur pembiakan: putusan Majelis Induk -> latihan hidup mandiri min. 2 tahun -> pengajuan & visitasi Klasis -> persetujuan Sidang Klasis -> pewartaan 2 minggu di seluruh GKJ se-Klasis.',
+      'Selain batas warga & dana, pepanthan harus memiliki motivasi sehat Kristiani dan tujuan memajukan gereja induk serta pepanthan.',
+      'Prosedur: putusan Majelis Induk -> latihan hidup mandiri min. 2 tahun -> pengajuan & visitasi Klasis -> persetujuan Sidang Klasis -> pewartaan 2 minggu di seluruh GKJ se-Klasis.',
       'Klasis menghimpun 5–15 GKJ (Sidang Klasis 1–2 tahun sekali, Visitasi min. 1x/tahun); Sinode berkantor di Salatiga dan bersidang setiap 4 tahun sekali.',
     ],
     actionSteps: [
-      'Dampingi Pepanthan menjalani masa latihan mandiri penuh minimal 2 tahun sebelum mengajukan visitasi ke Bapelklas.',
+      'Dampingi Pepanthan menjalani masa latihan mandiri penuh minimal 2 tahun sebelum mengajukan visitasi Bapelklas.',
     ],
   },
   {
     id: 'tgtl-harta-idkk-audit',
     book: 'tgtl',
+    domain: 'harta-audit',
     title: 'Pengelolaan Harta Gereja, IDKK, 3 Audit Wajib & Kerjasama',
     reference: 'TL Bab VI–VII Pasal 19–20 (hal. 98–103) · Pedoman VIII (hal. 154–157)',
+    directStance:
+      'Secara ketentuan, harta gereja harus bersumber halal (bebas korupsi), pembukuan memakai PSAK 45 dengan 3 audit berkala, dan dasar IDKK dihitung dari realisasi persembahan 2 tahun lalu kecuali persembahan pembangunan.',
     keywords: [
       'harta',
       'keuangan',
@@ -797,13 +950,12 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
       'persembahan pembangunan',
     ],
     points: [
-      'Sumber harta gereja harus halal (bebas korupsi & pencucian uang): persembahan warga, sumbangan tak mengikat, dan usaha yang sesuai Alkitab.',
-      'Dasar perhitungan IDKK ke Klasis & Sinode adalah realisasi seluruh persembahan 2 tahun sebelumnya KECUALI persembahan pembangunan.',
-      'Akuntansi mengacu PSAK No. 45 dan diaudit berkala melalui 3 jenis audit: Legal Audit, Management Audit, dan Financial Audit.',
-      'Kerjasama dengan gereja, umat lain, pemerintah, dan masyarakat dibangun di atas pola kemitraan yang setara.',
+      'Sumber harta meliputi persembahan warga, sumbangan sukarela tak mengikat, serta usaha halal dan alkitabiah.',
+      'Pemeriksaan periodik mencakup 3 audit wajib: Legal Audit (keabsahan), Management Audit (tata kelola), dan Financial Audit (keuangan).',
+      'Kerjasama dengan gereja, umat lain, pemerintah, dan masyarakat dijalankan atas pola kemitraan yang setara.',
     ],
     actionSteps: [
-      'Pisahkan pembukuan persembahan pembangunan sejak awal tahun agar perhitungan IDKK tetap tepat dan transparan bagi jemaat.',
+      'Pisahkan pos persembahan pembangunan dalam pembukuan tahunan agar perhitungan IDKK akurat dan transparan.',
     ],
   },
 ];

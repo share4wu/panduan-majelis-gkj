@@ -93,6 +93,9 @@ const STOPWORDS = new Set([
   'misalnya',
   'ingin',
   'mau',
+  'bolehkan',
+  'dilayankan',
+  'mengikuti',
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
@@ -145,6 +148,7 @@ const FAMILY_SACRAMENT_TRIGGERS = new Set([
   'sidi',
   'perjamuan',
   'katekisasi',
+  'pendadaran',
   'selingkuh',
   'zina',
 ]);
@@ -156,8 +160,28 @@ const ALLOWED_FAMILY_DOMAINS = new Set<TopicDomain>([
   'nikah-beda-gereja',
   'baptis-anak',
   'baptis-dewasa-sidi',
+  'sidi-khusus-lansia',
   'perjamuan',
   'ibadah-katekisasi',
+]);
+
+const HIGH_PRIORITY_DOMAIN_TERMS = new Set([
+  'katekisasi',
+  'pendadaran',
+  'poligami',
+  'poliandri',
+  'monogami',
+  'pepanthan',
+  'attestasi',
+  'atestasi',
+  'idkk',
+  'audit',
+  'kuorum',
+  'pmg',
+  'emeritus',
+  'konsulen',
+  'adiyuswa',
+  'lansia',
 ]);
 
 const OTHER_DOMAIN_EXPLICIT_TRIGGERS = new Set([
@@ -255,9 +279,17 @@ function scoreItem(
     return { score: 0, directHits: 0 };
   }
 
+  const hasElderSickHomeContext =
+    /\b(lansia|adiyuswa|usia\s+lanjut|sepuh|tua|sakit|di\s+rumah|luar\s+hari\s+minggu)\b/.test(
+      normalizedQuery
+    );
+  if (item.domain === 'sidi-khusus-lansia' && !hasElderSickHomeContext) {
+    return { score: 0, directHits: 0 };
+  }
+
   for (const phrase of item.phrases) {
     if (normalizedQuery.includes(phrase)) {
-      score += 24;
+      score += 28;
       directHits += 2;
     }
   }
@@ -271,10 +303,10 @@ function scoreItem(
   const bodyLower = `${item.directStance} ${item.points.join(' ')}`.toLowerCase();
 
   for (const rawToken of rawTokens) {
-
     const group = [rawToken, ...(SYNONYM_MAP[rawToken] ?? [])];
-    if (group.some((t) => item.keywords.includes(t))) {
-      score += 8;
+    const matchedKeyword = group.find((t) => item.keywords.includes(t));
+    if (matchedKeyword) {
+      score += HIGH_PRIORITY_DOMAIN_TERMS.has(matchedKeyword) ? 14 : 8;
       directHits += 1;
     }
     if (group.some((t) => titleWords.has(t))) {

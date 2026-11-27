@@ -18,6 +18,7 @@ export type TopicDomain =
   | 'majelis-sidang'
   | 'baptis-anak'
   | 'baptis-dewasa-sidi'
+  | 'sidi-khusus-lansia'
   | 'perjamuan'
   | 'nikah-monogami-poligami'
   | 'nikah-cerai'
@@ -207,6 +208,43 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
     ],
     actionSteps: [
       'Pastikan orangtua memahami bahwa baptis anak disertai komitmen mendidik iman anak hingga dewasa.',
+    ],
+  },
+  {
+    id: 'ppa-sidi-pengakuan-percaya',
+    book: 'ppa',
+    domain: 'baptis-dewasa-sidi',
+    title: 'Dasar Ajaran Sidi (Pengakuan Percaya) & Pembinaan Iman',
+    reference: 'PPA GKJ 2019 Bab IV.6 (hal. 48–50) & Bab III (hal. 29–31)',
+    directStance:
+      'Pada prinsipnya, peneguhan sidi dan baptis dewasa adalah pengakuan iman pribadi yang sadar dan bertanggung jawab, sehingga pembinaan pengetahuan iman (katekisasi) serta percakapan pendadaran menjadi bagian tak terpisahkan sebelum warga mengaku percaya.',
+    keywords: [
+      'sidi',
+      'katekisasi',
+      'pendadaran',
+      'dewasa',
+      'baptis',
+      'pengakuan',
+      'percaya',
+      'iman',
+      'pembinaan',
+    ],
+    phrases: [
+      'sidi dewasa',
+      'peneguhan sidi',
+      'pengakuan percaya',
+      'katekisasi dan pendadaran',
+      'belum katekisasi',
+      'belum pendadaran',
+      'tanpa katekisasi',
+    ],
+    points: [
+      'PPA GKJ Bab III menjelaskan bahwa sikap percaya mencakup kesadaran & pengakuan dosa, pengetahuan akan jalan keselamatan dalam Yesus Kristus, dan penyerahan diri.',
+      'PPA GKJ Bab IV.6 menegaskan bahwa anak yang dibaptis kelak setelah dewasa wajib menyatakan pengakuan percaya pribadinya (sidi) di hadapan jemaat.',
+      'Karena menyangkut kesadaran iman pribadi, pembinaan iman (katekisasi) dan percakapan pendadaran bersama Majelis perlu ditempuh lebih dahulu, bukan sekadar formalitas seremonial.',
+    ],
+    actionSteps: [
+      'Dampingi calon sidi memahami pokok-pokok iman Kristen (PPA GKJ dan Alkitab) secara hangat agar pengakuan percaya lahir dari keyakinan pribadi.',
     ],
   },
   {
@@ -749,37 +787,84 @@ export const GKJ_SEARCH_ITEMS: SearchKnowledgeItem[] = [
     id: 'tgtl-baptis-dewasa-sidi',
     book: 'tgtl',
     domain: 'baptis-dewasa-sidi',
-    title: 'Syarat & Prosedur Baptis Dewasa dan Sidi (termasuk Usia Lanjut)',
-    reference: 'Pedoman-pedoman GKJ Bagian II.C–D (hal. 120, 123–127)',
+    title: 'Syarat Sidi Dewasa, Katekisasi & Pendadaran Majelis',
+    reference: 'Pedoman-pedoman GKJ Bagian II.C–D (hal. 120, 123–127) · TL Pasal 8 (hal. 42–55)',
     directStance:
-      'Dapat dilayankan dengan syarat: calon berusia minimal 16 tahun, telah menyelesaikan katekisasi, lulus pendadaran Majelis, dan bagi warga usia lanjut/sakit berat dapat dilayani secara khusus di luar hari Minggu atau di rumah.',
+      'Belum dapat dilayankan secara langsung tanpa pembinaan; syarat peneguhan sidi maupun baptis dewasa di GKJ ialah berusia minimal 16 tahun, telah menyelesaikan katekisasi, serta lulus pendadaran Majelis (dengan kemungkinan pola katekisasi khusus bagi kondisi tertentu).',
     keywords: [
-      'baptis',
-      'dewasa',
       'sidi',
+      'dewasa',
+      'baptis',
       'katekisasi',
       'pendadaran',
-      'lansia',
-      'adiyuswa',
-      'sakit',
+      'syarat',
+      'mengaku',
+      'percaya',
+      'pengakuan',
+      'pembinaan',
+      'lulus',
     ],
     phrases: [
-      'baptis dewasa',
+      'sidi dewasa',
+      'peneguhan sidi',
       'syarat sidi',
       'prosedur sidi',
-      'sidi lansia',
-      'sidi usia lanjut',
-      'usia lanjut',
+      'baptis dewasa',
+      'belum katekisasi',
+      'belum mengikuti katekisasi',
+      'tanpa katekisasi',
+      'belum pendadaran',
+      'tanpa pendadaran',
+      'katekisasi dan pendadaran',
       'baptis ulang',
     ],
     points: [
-      'Baptis hanya dilayankan 1 kali seumur hidup (tidak ada baptis ulang bagi warga pindahan).',
-      'Katekisasi dapat diikuti mulai usia 15 tahun, lalu baptis dewasa/sidi pada usia minimal 16 tahun setelah pendadaran dan pewartaan Minggu.',
-      'Bagi warga usia lanjut (adiyuswa) atau sakit berat yang tidak memungkinkan hadir ke gedung gereja, pelayanan dapat dilakukan secara khusus di rumah atau di luar hari Minggu.',
+      'Warga calon sidi/baptis dewasa wajib berusia minimal 16 tahun, telah mengikuti katekisasi (peserta mulai usia 15 tahun dengan bahan Alkitab & PPA GKJ), lulus pendadaran Majelis, serta diwartakan di ibadah Minggu.',
+      'Apabila calon belum mengikuti katekisasi reguler atau belum pendadaran (misalnya karena kesibukan kerja, jarak, atau kebutuhan khusus), Majelis dapat mengatur katekisasi khusus/intensif dan percakapan pendadaran yang tetap memenuhi isi pembinaan.',
+      'Baptis hanya dilayankan 1 kali seumur hidup (warga pindahan yang sudah dibaptis sah tidak dibaptis ulang, melainkan cukup menempuh prosedur penerimaan/sidi bila belum sidi).',
     ],
     actionSteps: [
-      'Adakan pendampingan katekisasi dan pendadaran khusus yang ramah bagi warga usia lanjut.',
-      'Koordinasikan pelayanan sakramen/sidi di rumah apabila kondisi fisik warga tidak memungkinkan ke gereja.',
+      'Jadwalkan bimbingan katekisasi (reguler atau kelas khusus yang disepakati Majelis) sebelum melaksanakan pendadaran dan pewartaan Minggu.',
+      'Lakukan pendadaran Majelis dengan watak pastoral transformatif—menguji kesiapan iman sekaligus menguatkan warga, bukan menghakimi.',
+    ],
+  },
+  {
+    id: 'tgtl-sidi-lansia-sakit',
+    book: 'tgtl',
+    domain: 'sidi-khusus-lansia',
+    title: 'Pelayanan Sidi & Sakramen bagi Warga Usia Lanjut atau Sakit Berat',
+    reference: 'Pedoman-pedoman GKJ Bagian II.C–D (hal. 120, 123–127)',
+    directStance:
+      'Dapat dilayankan secara khusus dengan syarat: bagi warga usia lanjut (adiyuswa) atau sakit berat yang tidak memungkinkan hadir ke gedung gereja, pembinaan dan peneguhan sidi/sakramen dapat dilayani di rumah atau di luar hari Minggu.',
+    keywords: [
+      'lansia',
+      'adiyuswa',
+      'sakit',
+      'sepuh',
+      'tua',
+      'rumah',
+      'khusus',
+      'sidi',
+      'baptis',
+    ],
+    phrases: [
+      'sidi lansia',
+      'sidi usia lanjut',
+      'usia lanjut',
+      'warga usia lanjut',
+      'sakit berat',
+      'di rumah',
+      'luar hari minggu',
+      'sidi khusus',
+    ],
+    points: [
+      'Pedoman II.C–D memberi kelonggaran pastoral bagi warga usia lanjut (adiyuswa) atau sakit berat untuk dilayani di rumah atau di luar hari Minggu atas putusan Majelis.',
+      'Pembinaan katekisasi dan percakapan pendadaran tetap dilaksanakan secara ramah, sederhana, dan menyesuaikan kondisi fisik maupun daya ingat warga adiyuswa.',
+      'Pelayanan khusus tersebut tetap dicatat dalam Buku Induk Warga Gereja dan diwartakan kepada jemaat.',
+    ],
+    actionSteps: [
+      'Adakan pendampingan katekisasi dan percakapan iman yang ramah serta sabar di rumah warga adiyuswa/sakit.',
+      'Koordinasikan jadwal Majelis dan Pendeta untuk peneguhan sidi atau sakramen di rumah apabila kondisi fisik warga tidak memungkinkan ke gereja.',
     ],
   },
   {
